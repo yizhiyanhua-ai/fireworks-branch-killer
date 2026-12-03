@@ -2860,6 +2860,7 @@ def cmd_close(args: argparse.Namespace, cfg: Dict[str, Any], state_dir: Path) ->
             "freed_human": human_bytes(freed_bytes),
             "vault_dir": str(vault.vault_root / receipt_id) if vault_entries else None,
             "vault_entries": vault_entries,
+            "trilogy_next_steps": _feb_close_handoff_hints(repo_arg, wt_arg),
         }
         vault.append_receipt(receipt)
         record_action_learning(state_dir, "close", freed_bytes, [], {repo_arg} if repo_arg else set())
@@ -2882,6 +2883,7 @@ def cmd_close(args: argparse.Namespace, cfg: Dict[str, Any], state_dir: Path) ->
         "would_archive_to_vault": needs_vault,
         "estimated_freed_bytes": freed_bytes,
         "estimated_freed_human": human_bytes(freed_bytes),
+        "trilogy_next_steps": _feb_close_handoff_hints(repo_arg, wt_arg),
     }
 
 
@@ -4265,6 +4267,65 @@ def record_action_learning(
         pass
 
 
+def _discover_trilogy_skills() -> Dict[str, Any]:
+    """Read-only discovery of sibling Fireworks trilogy skills (fbk / feb / fbd)."""
+    skill_root = Path(__file__).resolve().parent.parent
+    specs = (
+        ("fbk", "fireworks-branch-killer", ("bin/fbk.js", "bin/fbk")),
+        ("feb", "fireworks-env-bridge", ("bin/feb",)),
+        ("fbd", "fireworks-bug-digger", ("bin/fbd",)),
+    )
+    bases = [
+        skill_root.parent,
+        Path.home() / ".agents" / "skills",
+        Path.home() / ".claude" / "skills",
+        Path.home() / ".codex" / "skills",
+    ]
+    out: Dict[str, Any] = {}
+    for short, pkg, rel_bins in specs:
+        found: Optional[Path] = None
+        for b in bases:
+            cand = b / pkg
+            if (cand / "SKILL.md").is_file() or any((cand / rb).exists() for rb in rel_bins):
+                found = cand
+                break
+        ver = None
+        if found and (found / "package.json").is_file():
+            try:
+                ver = json.loads((found / "package.json").read_text(encoding="utf-8")).get("version")
+            except Exception:
+                pass
+        bin_p = next(((found / rb) for rb in rel_bins if found and (found / rb).exists()), None)
+        out[short] = {
+            "installed": bool(found or shutil.which(short)),
+            "version": ver,
+            "skill_dir": str(found) if found else None,
+            "bin": shutil.which(short) or (str(bin_p) if bin_p else None),
+        }
+    return out
+
+
+def _feb_close_handoff_hints(repo_arg: Optional[str], wt_arg: Optional[str]) -> List[str]:
+    """Emit read-only trilogy closure hints if feb contracts or leases are present."""
+    hints: List[str] = []
+    if repo_arg and (Path(repo_arg) / "env.contract.json").is_file():
+        hints.append(f"feb parity --repo {repo_arg} --env dev  # verify env contract before post-merge deploy")
+    feb_state = Path(os.environ.get("FEB_STATE_DIR", os.path.expanduser("~/.cache/fireworks-env-bridge")))
+    leases_file = feb_state / "leases.json"
+    if leases_file.is_file():
+        try:
+            raw = json.loads(leases_file.read_text(encoding="utf-8"))
+            lease_rows = raw.get("leases", []) if isinstance(raw, dict) else (raw if isinstance(raw, list) else [])
+            active = [x for x in lease_rows if isinstance(x, dict) and not x.get("revoked")]
+            if active:
+                envs = sorted({str(x.get("env") or "").strip() for x in active if x.get("env")})
+                env_arg = envs[0] if len(envs) == 1 else "<env>"
+                hints.append(f"feb lease revoke --env {env_arg}  # {len(active)} active feb lease(s) remaining; release if task is complete")
+        except Exception:
+            pass
+    return hints
+
+
 def cmd_doctor(args: argparse.Namespace, cfg: Dict[str, Any], state_dir: Path) -> Tuple[int, Dict[str, Any]]:
     git_v = subprocess.run(["git", "--version"], stdout=subprocess.PIPE, text=True).stdout.strip()
     ws_root = Path(realpath_str(args.workspace)) if getattr(args, "workspace", None) else Path(realpath_str(os.getcwd()))
@@ -4369,6 +4430,7 @@ def cmd_doctor(args: argparse.Namespace, cfg: Dict[str, Any], state_dir: Path) -
         "space_saving_tips": space_saving_tips,
         "playbook_path": str(state_dir / "playbook.md"),
         "evolution": evo_summary,
+        "trilogy_synergy": _discover_trilogy_skills(),
         "apply": args.apply,
     }
     if getattr(args, "show_playbook", False):

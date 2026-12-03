@@ -91,6 +91,13 @@ python3 ./scripts/fbk.py version
 | "PR 已合入，帮我收尾这个 worktree/分支" | `python3 ./scripts/fbk.py close --worktree <path> --apply` |
 | "清理已合并分支 / 恢复误删分支" | `python3 ./scripts/fbk.py clean --root . --tier 0 --apply` / `restore <id> --apply` |
 
+## Trilogy Synergy & Handoff (`fbk` · `feb` · `fbd`)
+
+`fbk` operates as Stage 1 & Stage 4 of the **Fireworks Engineering Trilogy**:
+1. **Workspace Setup -> `feb`**: After creating or entering a worktree, verify environment pins & isolation via `feb trilogy --repo <wt> --env dev` and `feb preflight --repo <wt> --env dev`. Always run local unit tests via `feb clean-run --cwd <wt> -- ...`.
+2. **Deep Bugs -> `fbd` + `feb`**: When debugging `5xx`/DB/K8s issues inside a worktree, run `fbd triage --repo <wt>` (whose `repro_slices` emit ready-to-run `isolated_command` wrappers powered by `feb clean-run`) and `fbd k8s-baseline | feb ledger record --env dev --from-k8s-baseline -`.
+3. **Ship & Closure -> `fbk`**: Only run `fbk close --worktree <wt> --apply` after PR merge/closure, and inspect `trilogy_next_steps` to revoke temporary `feb` leases if no longer needed.
+
 ## References
 - 4-Tier rules, zero-write probing, alternates repair & Recovery Vault: [references/safety-policy.md](./references/safety-policy.md)
 - Full-stack AI coding root-cause space-saving patterns & caveats: [references/space-saving-tips.md](./references/space-saving-tips.md)

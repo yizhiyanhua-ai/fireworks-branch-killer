@@ -1427,6 +1427,33 @@ class TestFireworksBranchKiller(unittest.TestCase):
             self.assertEqual(chk.returncode, 0, chk.stderr)
             self.assertEqual(chk.stdout.strip(), expected_shas[sample])
 
+    def test_34_feb_trilogy_lease_dict_handoff_hints(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("fbk_mod", str(Path(__file__).resolve().parent.parent / "scripts" / "fbk.py"))
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = mod
+        spec.loader.exec_module(mod)
+        repo = self.root / "repo_handoff"
+        repo.mkdir()
+        (repo / "env.contract.json").write_text("{}", encoding="utf-8")
+        feb_state = self.root / "feb_state"
+        feb_state.mkdir()
+        (feb_state / "leases.json").write_text(
+            json.dumps({"leases": [{"id": "L1", "env": "dev", "revoked": False}]}),
+            encoding="utf-8",
+        )
+        old_env = os.environ.get("FEB_STATE_DIR")
+        os.environ["FEB_STATE_DIR"] = str(feb_state)
+        try:
+            hints = mod._feb_close_handoff_hints(str(repo), str(repo))
+        finally:
+            if old_env is None:
+                os.environ.pop("FEB_STATE_DIR", None)
+            else:
+                os.environ["FEB_STATE_DIR"] = old_env
+        self.assertTrue(any("feb parity" in h for h in hints))
+        self.assertTrue(any("feb lease revoke --env dev" in h for h in hints))
+
 
 if __name__ == "__main__":
     unittest.main()
