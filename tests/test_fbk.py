@@ -554,7 +554,16 @@ class TestFireworksBranchKiller(unittest.TestCase):
     def test_15_prune_remotes_and_remote_classification(self) -> None:
         repo = self.root / "remote-repo"
         init_repo(repo)
-        peer = self.tmp / "peer-clone"
+        # On Linux runners /tmp is tempfile.gettempdir(), which fbk classifies as tmp_or_artifact;
+        # place local_clone fixture outside /tmp (e.g. RUNNER_TEMP or ~/.cache) so local_clone is exercised deterministically.
+        if str(self.tmp).startswith(("/tmp", "/private/tmp")) or "/tmp/" in str(self.tmp):
+            alt_base = Path(os.environ.get("RUNNER_TEMP") or (Path.home() / ".cache"))
+            alt_base.mkdir(parents=True, exist_ok=True)
+            peer_holder = Path(os.path.realpath(tempfile.mkdtemp(prefix="fbk-peer-", dir=str(alt_base))))
+            self.addCleanup(lambda p=peer_holder: shutil.rmtree(p, ignore_errors=True))
+            peer = peer_holder / "peer-clone"
+        else:
+            peer = self.tmp / "peer-clone"
         init_repo(peer)
         run_cmd(["git", "-C", str(repo), "remote", "add", "origin", "https://github.com/example/app.git"])
         run_cmd(["git", "-C", str(repo), "remote", "add", "claude-a1", "/tmp/nonexistent-agent-repo"])
