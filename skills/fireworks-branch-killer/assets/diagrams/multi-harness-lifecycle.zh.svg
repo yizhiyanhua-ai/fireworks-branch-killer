@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 640" width="1180" height="640" data-generator="fireworks-tech-graph" data-schema-version="1" data-text-metrics="heuristic-v1" data-style-id="4" data-visual-theme="Notion Clean" data-diagram-type="architecture" data-motion-scene="" data-semantic-profile="generic" data-semantic-valid="true" data-quality-profile="showcase" data-max-bends-per-edge="2" data-max-total-bends="8" data-max-route-stretch="1.35" data-max-bridged-crossings="0" data-min-node-gap="40.0" data-min-container-gutter="20.0" data-min-label-clearance="4.0" data-min-segment-length="16.0">
+  <defs>
+    <marker id="arrowA" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#3b82f6"/>
+    </marker>
+    <marker id="arrowB" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#3b82f6"/>
+    </marker>
+    <marker id="arrowC" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#3b82f6"/>
+    </marker>
+    <marker id="arrowE" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#3b82f6"/>
+    </marker>
+    <marker id="arrowF" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#9ca3af"/>
+    </marker>
+    <marker id="arrowG" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#9ca3af"/>
+    </marker>
+    <marker id="arrowH" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#d1d5db"/>
+    </marker>
+    <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', 'Microsoft JhengHei', 'SimHei', sans-serif; }
+    .title { font-size: 18px; font-weight: 700; fill: #111827; }
+    .subtitle { font-size: 13px; font-weight: 500; fill: #9ca3af; }
+    .section { font-size: 13px; font-weight: 700; fill: #6b7280; letter-spacing: 1.4px; }
+    .section-sub { font-size: 12px; font-weight: 500; fill: #6b7280; }
+    .node-title { font-weight: 700; fill: #111827; }
+    .node-sub { font-weight: 500; fill: #374151; }
+    .node-type { font-size: 11px; font-weight: 700; fill: #6b7280; letter-spacing: 0.08em; }
+    .arrow-label { font-size: 12px; font-weight: 600; fill: #6b7280; }
+    .legend { font-size: 12px; font-weight: 500; fill: #6b7280; }
+    .footnote { font-size: 12px; font-weight: 500; fill: #6b7280; }
+    .metric-label { font-size: 8.5px; font-weight: 700; fill: #6b7280; text-transform: uppercase; }
+    .metric-value { font-size: 9.5px; font-weight: 700; fill: #111827; }
+    </style>
+  </defs>
+  <rect data-graph-role="background" width="1180.0" height="640.0" fill="#ffffff"/>
+  <text x="48.0" y="48" text-anchor="start" class="title">七大 Harness 集成与全生命周期防复发治理流</text>
+  <text x="48.0" y="72" text-anchor="start" class="subtitle">工具调用时事前拦截、任务合入后用完即焚，以及跨工具统一批量安全治理</text>
+  <line x1="48" y1="100" x2="1132.0" y2="100" stroke="#e5e7eb" stroke-width="1"/>
+  <g id="harnesses" data-graph-role="container" data-container-id="harnesses" data-semantic-role="boundary" data-graph-bounds="36,104,348,564">
+  <rect data-graph-role="container" x="36.0" y="104.0" width="312.0" height="460.0" rx="4.0" fill="none" stroke="#e5e7eb" stroke-width="1.4"/>
+  <text x="54.0" y="128.0" class="section">兼容 7 款主流 AI HARNESS</text>
+    <rect id="harnesses-header" data-graph-role="reserved" data-reserved-kind="container-header" x="44" y="110" width="185.74" height="30" fill="none" stroke="none"/>
+  </g>
+  <g id="hooks" data-graph-role="container" data-container-id="hooks" data-semantic-role="boundary" data-graph-bounds="398,104,782,564">
+  <rect data-graph-role="container" x="398.0" y="104.0" width="384.0" height="460.0" rx="4.0" fill="none" stroke="#e5e7eb" stroke-width="1.4"/>
+  <text x="416.0" y="128.0" class="section">全周期主动 HOOKS 与护栏</text>
+    <rect id="hooks-header" data-graph-role="reserved" data-reserved-kind="container-header" x="406" y="110" width="181.06" height="30" fill="none" stroke="none"/>
+  </g>
+  <g id="commands" data-graph-role="container" data-container-id="commands" data-semantic-role="boundary" data-graph-bounds="832,104,1144,564">
+  <rect data-graph-role="container" x="832.0" y="104.0" width="312.0" height="460.0" rx="4.0" fill="none" stroke="#e5e7eb" stroke-width="1.4"/>
+  <text x="850.0" y="128.0" class="section">FBK.PY 核心治理命令集</text>
+    <rect id="commands-header" data-graph-role="reserved" data-reserved-kind="container-header" x="840" y="110" width="167.54" height="30" fill="none" stroke="none"/>
+  </g>
+  <path id="a1" data-graph-role="edge" data-edge-id="a1" data-source="h1" data-target="k1" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 328,200 L 418,200" fill="none" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="a2" data-graph-role="edge" data-edge-id="a2" data-source="h2" data-target="k2" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 328,336 L 418,336" fill="none" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="a3" data-graph-role="edge" data-edge-id="a3" data-source="h3" data-target="k3" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 328,472 L 418,472" fill="none" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="a4" data-graph-role="edge" data-edge-id="a4" data-source="k1" data-target="c1" data-edge-kind="flow" data-topic-id="" data-flow="read" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 762,200 L 852,200" fill="none" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="a5" data-graph-role="edge" data-edge-id="a5" data-source="k2" data-target="c2" data-edge-kind="flow" data-topic-id="" data-flow="write" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 762,336 L 852,336" fill="none" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="a6" data-graph-role="edge" data-edge-id="a6" data-source="k3" data-target="c3" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 762,472 L 852,472" fill="none" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <g id="node-h1" data-graph-role="node" data-node-id="h1" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="56,154,328,246">
+  <rect x="56.0" y="154.0" width="272.0" height="92.0" rx="4.0" fill="#ffffff" stroke="#3b82f6" stroke-width="1.8"/>
+  <text x="192.0" y="172.0" text-anchor="middle" class="node-type">JSON HOOKS + SKILL</text>
+  <text data-text-role="title" data-full-text="AGY &amp; Claude Code" data-text-max-width="248.0" x="192.0" y="206.0" text-anchor="middle" class="node-title" font-size="18">AGY &amp; Claude Code</text>
+  <text data-text-role="subtitle" data-full-text="SessionStart + PreToolUse" data-text-max-width="248.0" x="192.0" y="228.0" text-anchor="middle" class="node-sub" font-size="12">SessionStart + PreToolUse</text>
+  </g>
+  <g id="node-h2" data-graph-role="node" data-node-id="h2" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="56,290,328,382">
+  <rect x="56.0" y="290.0" width="272.0" height="92.0" rx="4.0" fill="#ffffff" stroke="#10b981" stroke-width="1.8"/>
+  <text x="192.0" y="308.0" text-anchor="middle" class="node-type">共享 SKILL + HOOK</text>
+  <text data-text-role="title" data-full-text="Codex CLI" data-text-max-width="248.0" x="192.0" y="342.0" text-anchor="middle" class="node-title" font-size="18">Codex CLI</text>
+  <text data-text-role="subtitle" data-full-text="~/.codex/hooks.json + skills" data-text-max-width="248.0" x="192.0" y="364.0" text-anchor="middle" class="node-sub" font-size="12">~/.codex/hooks.json + skills</text>
+  </g>
+  <g id="node-h3" data-graph-role="node" data-node-id="h3" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="56,426,328,518">
+  <rect x="56.0" y="426.0" width="272.0" height="92.0" rx="4.0" fill="#ffffff" stroke="#8b5cf6" stroke-width="1.8"/>
+  <text x="192.0" y="444.0" text-anchor="middle" class="node-type">AGENT SKILLS 标准</text>
+  <text data-text-role="title" data-full-text="DeepSeek / Amy / T3 / Orca" data-text-max-width="248.0" x="192.0" y="478.0" text-anchor="middle" class="node-title" font-size="16.68">DeepSeek / Amy / T3 / Orca</text>
+  <text data-text-role="subtitle" data-full-text=".agents/skills + 环境自发现" data-text-max-width="248.0" x="192.0" y="500.0" text-anchor="middle" class="node-sub" font-size="12">.agents/skills + 环境自发现</text>
+  </g>
+  <g id="node-k1" data-graph-role="node" data-node-id="k1" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="418,154,762,246">
+  <rect x="418.0" y="154.0" width="344.0" height="92.0" rx="4.0" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+  <text x="590.0" y="172.0" text-anchor="middle" class="node-type">会话启动体检 (&lt;1s)</text>
+  <text data-text-role="title" data-full-text="超阈值温和卫生提醒" data-text-max-width="320.0" x="590.0" y="206.0" text-anchor="middle" class="node-title" font-size="18">超阈值温和卫生提醒</text>
+  <text data-text-role="subtitle" data-full-text="按 Harness 隔离 6 小时冷却防刷屏" data-text-max-width="320.0" x="590.0" y="228.0" text-anchor="middle" class="node-sub" font-size="12">按 Harness 隔离 6 小时冷却防刷屏</text>
+  </g>
+  <g id="node-k2" data-graph-role="node" data-node-id="k2" data-semantic-role="hexagon" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="418,290,762,382">
+  <path d="M 440.0 290.0 L 740.0 290.0 L 762.0 336.0 L 740.0 382.0 L 440.0 382.0 L 418.0 336.0 Z" fill="#fffbeb" stroke="#f59e0b" stroke-width="2.0"/>
+  <text x="590.0" y="308.0" text-anchor="middle" class="node-type">调用前硬阻断</text>
+  <text data-text-role="title" data-full-text="源头阻止膨胀与套娃" data-text-max-width="292.0" x="590.0" y="342.0" text-anchor="middle" class="node-title" font-size="18">源头阻止膨胀与套娃</text>
+  <text data-text-role="subtitle" data-full-text="拦截本地 /tmp remote 与超配额建树" data-text-max-width="292.0" x="590.0" y="364.0" text-anchor="middle" class="node-sub" font-size="12">拦截本地 /tmp remote 与超配额建树</text>
+  </g>
+  <g id="node-k3" data-graph-role="node" data-node-id="k3" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="418,426,762,518">
+  <rect x="418.0" y="426.0" width="344.0" height="92.0" rx="4.0" fill="#ecfdf5" stroke="#10b981" stroke-width="1.8"/>
+  <text x="590.0" y="444.0" text-anchor="middle" class="node-type">任务合入收尾</text>
+  <text data-text-role="title" data-full-text="fbk close (用完即焚)" data-text-max-width="320.0" x="590.0" y="478.0" text-anchor="middle" class="node-title" font-size="18">fbk close (用完即焚)</text>
+  <text data-text-role="subtitle" data-full-text="PR 合入后即刻清理已并工作树与分支" data-text-max-width="320.0" x="590.0" y="500.0" text-anchor="middle" class="node-sub" font-size="12">PR 合入后即刻清理已并工作树与分支</text>
+  </g>
+  <g id="node-c1" data-graph-role="node" data-node-id="c1" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="852,154,1124,246">
+  <rect x="852.0" y="154.0" width="272.0" height="92.0" rx="4.0" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.8"/>
+  <text x="988.0" y="172.0" text-anchor="middle" class="node-type">日常巡检与瘦身</text>
+  <text data-text-role="title" data-full-text="scan / plan / clean / slim" data-text-max-width="248.0" x="988.0" y="206.0" text-anchor="middle" class="node-title" font-size="18">scan / plan / clean / slim</text>
+  <text data-text-role="subtitle" data-full-text="--harness --older-than --sort" data-text-max-width="248.0" x="988.0" y="228.0" text-anchor="middle" class="node-sub" font-size="12">--harness --older-than --sort</text>
+  </g>
+  <g id="node-c2" data-graph-role="node" data-node-id="c2" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="852,290,1124,382">
+  <rect x="852.0" y="290.0" width="272.0" height="92.0" rx="4.0" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.8"/>
+  <text x="988.0" y="308.0" text-anchor="middle" class="node-type">重灾区清理与割接</text>
+  <text data-text-role="title" data-full-text="prune-remotes / cutover" data-text-max-width="248.0" x="988.0" y="342.0" text-anchor="middle" class="node-title" font-size="17.8">prune-remotes / cutover</text>
+  <text data-text-role="subtitle" data-full-text="repair-alternates / audit" data-text-max-width="248.0" x="988.0" y="364.0" text-anchor="middle" class="node-sub" font-size="12">repair-alternates / audit</text>
+  </g>
+  <g id="node-c3" data-graph-role="node" data-node-id="c3" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="852,426,1124,518">
+  <rect x="852.0" y="426.0" width="272.0" height="92.0" rx="4.0" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.8"/>
+  <text x="988.0" y="444.0" text-anchor="middle" class="node-type">自检接入与回滚</text>
+  <text data-text-role="title" data-full-text="doctor / install / restore" data-text-max-width="248.0" x="988.0" y="478.0" text-anchor="middle" class="node-title" font-size="17.11">doctor / install / restore</text>
+  <text data-text-role="subtitle" data-full-text="跨 7 大工具幂等配置与一键恢复" data-text-max-width="248.0" x="988.0" y="500.0" text-anchor="middle" class="node-sub" font-size="12">跨 7 大工具幂等配置与一键恢复</text>
+  </g>
+  <g id="footer" data-graph-role="reserved" data-graph-bounds="40,592,355,608">
+  <text x="40.0" y="604.0" class="footnote">Style 4 · Notion Clean · 一套确定性引擎，兼容七大工具，零生态锁死</text>
+  </g>
+</svg>

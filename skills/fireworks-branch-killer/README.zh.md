@@ -32,7 +32,7 @@
 * **本地 `refs/remotes` 雪崩与套娃克隆**：Agent 互相添加本地路径或 `/tmp` 作为 remote，导致单仓涌现 **10 万+** 条 `refs/remotes`、失效 `.git/objects/info/alternates` 以及层层套娃的临时克隆。
 * **不敢手动 `rm -rf` / `git branch -D`**：让大模型临场拼命令批量清理，极易误杀正在干活的另一路 Agent、丢掉尚未推送的本地提交或未跟踪新文件。
 
-![AI 编程工作区膨胀痛点与 fbk 治理方案对比](assets/diagrams/problem-vs-solution.svg)
+![AI 编程工作区膨胀痛点与 fbk 治理方案对比](assets/diagrams/problem-vs-solution.zh.svg)
 
 ---
 
@@ -46,7 +46,7 @@
 4. **加固型恢复保险丝（Recovery Vault）**：凡删除非祖先合并分支、未合入 `detached HEAD` 或脏工作树，必先备份完整 `.bundle`（经临时 ref）、`git diff` 补丁及未跟踪文件 `.tar.gz`，并写入只追加 `receipts.jsonl` 收据，随时一键 `restore`。
 5. **事前防复发 + 用完即焚**：`SessionStart` 超阈轻量提醒、`PreToolUse` 拦截本地/`/tmp` `git remote add` 与超配额建工作树、`fbk close` 在每次任务合入后即刻收尾。
 
-![四级 Fail-Closed 安全模型与零写入合并探测](assets/diagrams/four-tier-architecture.svg)
+![四级 Fail-Closed 安全模型与零写入合并探测](assets/diagrams/four-tier-architecture.zh.svg)
 
 ---
 
@@ -64,7 +64,7 @@
 | **T3 Code** | `.agents/skills/` | `AGENTS.md` + `hook_adapter.py --harness t3-code` | `.t3/worktrees/*`, `~/.t3/worktrees/*`, `t3-*` |
 | **Orca** | `.agents/skills/` | 自动识别 `ORCA_PANE_KEY` / `ORCA_WORKTREE_ID` | `.orca/worktrees/*`, `~/.orca/worktrees/*`, `orca-*` |
 
-![七大 Harness 集成与全生命周期治理流](assets/diagrams/multi-harness-lifecycle.svg)
+![七大 Harness 集成与全生命周期治理流](assets/diagrams/multi-harness-lifecycle.zh.svg)
 
 ---
 

@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "mode": "architecture",
+  "template_type": "architecture",
+  "style": 6,
+  "quality_profile": "showcase",
+  "text_policy": "strict",
+  "width": 1180,
+  "height": 700,
+  "title": "为什么 AI 编程工作区会爆炸 —— 以及 fbk 如何彻底治理",
+  "subtitle": "从多 Agent 并行衍生 Worktree 失控，走向确定性、可逆、防复发的全周期卫生引擎",
+  "containers": [
+    { "id": "chaos", "x": 36, "y": 104, "width": 336, "height": 520, "label": "多 Agent 膨胀痛点（失控现状）" },
+    { "id": "engine", "x": 422, "y": 104, "width": 336, "height": 520, "label": "fbk 确定性安全引擎" },
+    { "id": "outcome", "x": 808, "y": 104, "width": 336, "height": 520, "label": "洁净可逆的闭环工作区" }
+  ],
+  "nodes": [
+    {
+      "id": "p1", "kind": "rect", "x": 56, "y": 154, "width": 296, "height": 76,
+      "type_label": "工作树爆炸", "label": "上百个闲置 Linked Worktree",
+      "sublabel": "重复吞噬数十 GB 依赖与构建缓存",
+      "fill": "#fff7ed", "stroke": "#fb923c", "flat": true
+    },
+    {
+      "id": "p2", "kind": "rect", "x": 56, "y": 274, "width": 296, "height": 76,
+      "type_label": "合并识别盲区", "label": "Squash / Rebase 幽灵分支",
+      "sublabel": "git branch --merged 漏判已合入 PR",
+      "fill": "#fff7ed", "stroke": "#fb923c", "flat": true
+    },
+    {
+      "id": "p3", "kind": "rect", "x": 56, "y": 394, "width": 296, "height": 76,
+      "type_label": "远程引用雪崩", "label": "10 万+ 本地 Agent 引用堆积",
+      "sublabel": "/tmp 套娃克隆与损坏 alternates",
+      "fill": "#fef2f2", "stroke": "#f87171", "flat": true
+    },
+    {
+      "id": "p4", "kind": "rect", "x": 56, "y": 514, "width": 296, "height": 76,
+      "type_label": "高危误操作", "label": "临场 rm -rf / branch -D",
+      "sublabel": "极易误杀活跃 Agent 或丢未推送改动",
+      "fill": "#fef2f2", "stroke": "#ef4444", "flat": true
+    },
+    {
+      "id": "e1", "kind": "hexagon", "x": 442, "y": 154, "width": 296, "height": 76,
+      "type_label": "活跃进程守卫", "label": "四级 Fail-Closed 门禁",
+      "sublabel": "lsof + 锁文件 + 24h冷却 + .delivery",
+      "fill": "#ffffff", "stroke": "#d97757", "stroke_width": 1.8, "flat": true
+    },
+    {
+      "id": "e2", "kind": "rect", "x": 442, "y": 274, "width": 296, "height": 76,
+      "type_label": "零写入只读探测", "label": "三步合并瀑布探测",
+      "sublabel": "--merged -> cherry -> 隔离虚拟 squash",
+      "fill": "#ffffff", "stroke": "#d97757", "flat": true
+    },
+    {
+      "id": "e3", "kind": "cylinder", "x": 442, "y": 394, "width": 296, "height": 76,
+      "type_label": "可逆恢复保险库", "label": "Bundle 归档 + 未跟踪 Tar",
+      "sublabel": "只追加 JSONL 收据，支持一键恢复",
+      "fill": "#fffbeb", "stroke": "#f59e0b", "flat": true
+    },
+    {
+      "id": "e4", "kind": "rect", "x": 442, "y": 514, "width": 296, "height": 76,
+      "type_label": "事前防复发", "label": "PreToolUse 事前拦截护栏",
+      "sublabel": "拦截 /tmp remote 与配额超限",
+      "fill": "#fffbeb", "stroke": "#f59e0b", "flat": true
+    },
+    {
+      "id": "o1", "kind": "rect", "x": 828, "y": 154, "width": 296, "height": 76,
+      "type_label": "T0 自动清理", "label": "安全裁剪 + fbk close 收尾",
+      "sublabel": "已合入与断链 worktree 用完即焚",
+      "fill": "#ecfdf5", "stroke": "#10b981", "flat": true
+    },
+    {
+      "id": "o2", "kind": "rect", "x": 828, "y": 274, "width": 296, "height": 76,
+      "type_label": "T1 磁盘瘦身", "label": "安全回收数十 GB 空间",
+      "sublabel": "仅删未跟踪构建缓存，保留硬链",
+      "fill": "#ecfdf5", "stroke": "#10b981", "flat": true
+    },
+    {
+      "id": "o3", "kind": "rect", "x": 828, "y": 394, "width": 296, "height": 76,
+      "type_label": "割接与引用修剪", "label": "未推送账本 + 离线 Bundle",
+      "sublabel": "代理 fsck 校验防失联断链",
+      "fill": "#eff6ff", "stroke": "#3b82f6", "flat": true
+    },
+    {
+      "id": "o4", "kind": "rect", "x": 828, "y": 514, "width": 296, "height": 76,
+      "type_label": "持续全周期防护", "label": "7 大主流 Harness 集成",
+      "sublabel": "覆盖 AGY, Claude, Codex, Orca 等",
+      "fill": "#eff6ff", "stroke": "#3b82f6", "flat": true
+    }
+  ],
+  "arrows": [
+    { "id": "a1", "source": "p1", "target": "e1", "source_port": "right", "target_port": "left", "flow": "data" },
+    { "id": "a2", "source": "p2", "target": "e2", "source_port": "right", "target_port": "left", "flow": "data" },
+    { "id": "a3", "source": "p3", "target": "e3", "source_port": "right", "target_port": "left", "flow": "data" },
+    { "id": "a4", "source": "p4", "target": "e4", "source_port": "right", "target_port": "left", "flow": "data" },
+    { "id": "a5", "source": "e1", "target": "o1", "source_port": "right", "target_port": "left", "flow": "control" },
+    { "id": "a6", "source": "e2", "target": "o2", "source_port": "right", "target_port": "left", "flow": "control" },
+    { "id": "a7", "source": "e3", "target": "o3", "source_port": "right", "target_port": "left", "flow": "write" },
+    { "id": "a8", "source": "e4", "target": "o4", "source_port": "right", "target_port": "left", "flow": "control" }
+  ],
+  "footer": "fireworks-branch-killer · 默认 Dry-Run 只读预览 · 零第三方依赖",
+  "footer_x": 40,
+  "footer_y": 664
+}

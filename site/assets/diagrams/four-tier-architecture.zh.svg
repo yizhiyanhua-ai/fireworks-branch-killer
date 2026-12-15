@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 700" width="1180" height="700" data-generator="fireworks-tech-graph" data-schema-version="1" data-text-metrics="heuristic-v1" data-style-id="2" data-visual-theme="Dark Terminal" data-diagram-type="architecture" data-motion-scene="" data-semantic-profile="generic" data-semantic-valid="true" data-quality-profile="showcase" data-max-bends-per-edge="2" data-max-total-bends="8" data-max-route-stretch="1.35" data-max-bridged-crossings="0" data-min-node-gap="40.0" data-min-container-gutter="20.0" data-min-label-clearance="4.0" data-min-segment-length="16.0">
+  <defs>
+    <marker id="arrowA" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#a855f7"/>
+    </marker>
+    <marker id="arrowB" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#22c55e"/>
+    </marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrowE" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#fb7185"/>
+    </marker>
+    <marker id="arrowF" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrowG" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#f97316"/>
+    </marker>
+    <marker id="arrowH" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#94a3b8"/>
+    </marker>
+    <linearGradient id="terminalGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f0f1a"/>
+      <stop offset="100%" stop-color="#1a1a2e"/>
+    </linearGradient>
+    <filter id="glowBlue" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#3b82f6" flood-opacity="0.65"/>
+    </filter>
+    <filter id="glowPurple" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#a855f7" flood-opacity="0.72"/>
+    </filter>
+    <filter id="glowGreen" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#22c55e" flood-opacity="0.62"/>
+    </filter>
+    <filter id="glowOrange" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#f97316" flood-opacity="0.62"/>
+    </filter>
+    <style>
+    text { font-family: 'SF Mono', 'Fira Code', Menlo, 'Noto Sans CJK SC', 'Microsoft YaHei', 'SimHei', monospace; }
+    .title { font-size: 30px; font-weight: 700; fill: #e2e8f0; }
+    .subtitle { font-size: 14px; font-weight: 500; fill: #94a3b8; }
+    .section { font-size: 13px; font-weight: 700; fill: #38bdf8; letter-spacing: 1.4px; }
+    .section-sub { font-size: 12px; font-weight: 500; fill: #94a3b8; }
+    .node-title { font-weight: 700; fill: #e2e8f0; }
+    .node-sub { font-weight: 500; fill: #94a3b8; }
+    .node-type { font-size: 12px; font-weight: 700; fill: #94a3b8; letter-spacing: 0.08em; }
+    .arrow-label { font-size: 12px; font-weight: 600; fill: #cbd5e1; }
+    .legend { font-size: 12px; font-weight: 500; fill: #94a3b8; }
+    .footnote { font-size: 12px; font-weight: 500; fill: #94a3b8; }
+    .metric-label { font-size: 8.5px; font-weight: 700; fill: #94a3b8; text-transform: uppercase; }
+    .metric-value { font-size: 9.5px; font-weight: 700; fill: #e2e8f0; }
+    </style>
+  </defs>
+  <rect data-graph-role="background" width="1180.0" height="700.0" fill="url(#terminalGradient)"/>
+  <text x="590.0" y="56" text-anchor="middle" class="title">四级 Fail-Closed 安全模型与零写入合并探测</text>
+  <text x="590.0" y="82" text-anchor="middle" class="subtitle">每条分支与工作树在触及磁盘前均须通过确定性只读守卫与三步合并验证</text>
+  <g id="waterfall" data-graph-role="container" data-container-id="waterfall" data-semantic-role="boundary" data-graph-bounds="36,104,366,624">
+  <rect data-graph-role="container" x="36.0" y="104.0" width="330.0" height="520.0" rx="16.0" fill="rgba(15,23,42,0.28)" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 6"/>
+  <text x="54.0" y="128.0" class="section">零写入三步合并瀑布</text>
+    <rect id="waterfall-header" data-graph-role="reserved" data-reserved-kind="container-header" x="44" y="110" width="147" height="30" fill="none" stroke="none"/>
+  </g>
+  <g id="tiers" data-graph-role="container" data-container-id="tiers" data-semantic-role="boundary" data-graph-bounds="416,104,764,624">
+  <rect data-graph-role="container" x="416.0" y="104.0" width="348.0" height="520.0" rx="16.0" fill="rgba(15,23,42,0.28)" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 6"/>
+  <text x="434.0" y="128.0" class="section">四级安全风险分级</text>
+    <rect id="tiers-header" data-graph-role="reserved" data-reserved-kind="container-header" x="424" y="110" width="134" height="30" fill="none" stroke="none"/>
+  </g>
+  <g id="vault" data-graph-role="container" data-container-id="vault" data-semantic-role="boundary" data-graph-bounds="814,104,1144,624">
+  <rect data-graph-role="container" x="814.0" y="104.0" width="330.0" height="520.0" rx="16.0" fill="rgba(15,23,42,0.28)" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 6"/>
+  <text x="832.0" y="128.0" class="section">保险库与可审计回滚</text>
+    <rect id="vault-header" data-graph-role="reserved" data-reserved-kind="container-header" x="822" y="110" width="147" height="30" fill="none" stroke="none"/>
+  </g>
+  <path id="a1" data-graph-role="edge" data-edge-id="a1" data-source="w1" data-target="w2" data-edge-kind="flow" data-topic-id="" data-flow="read" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 201,232 L 201,276" fill="none" stroke="#38bdf8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowC)"/>
+  <path id="a2" data-graph-role="edge" data-edge-id="a2" data-source="w2" data-target="w3" data-edge-kind="flow" data-topic-id="" data-flow="read" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 201,352 L 201,396" fill="none" stroke="#38bdf8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowC)"/>
+  <path id="a3" data-graph-role="edge" data-edge-id="a3" data-source="w1" data-target="t0" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 346,194 L 436,194" fill="none" stroke="#a855f7" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="a4" data-graph-role="edge" data-edge-id="a4" data-source="t0" data-target="v1" data-edge-kind="flow" data-topic-id="" data-flow="write" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 744,194 L 834,194" fill="none" stroke="#22c55e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowB)"/>
+  <path id="a5" data-graph-role="edge" data-edge-id="a5" data-source="t2" data-target="v3" data-edge-kind="flow" data-topic-id="" data-flow="control" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 744,434 L 834,434" fill="none" stroke="#a855f7" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowA)"/>
+  <path id="a6" data-graph-role="edge" data-edge-id="a6" data-source="v1" data-target="v2" data-edge-kind="flow" data-topic-id="" data-flow="write" data-motion-role="" data-motion-stage="" data-motion-order="" data-protocol="" data-via="" data-critical-path-id="" data-critical-hop="" data-critical-hops="" data-critical="false" data-bends="0" data-route-stretch="1.0" data-bridges="" d="M 979,232 L 979,276" fill="none" stroke="#22c55e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowB)"/>
+  <g id="node-w1" data-graph-role="node" data-node-id="w1" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="56,156,346,232">
+  <rect x="56.0" y="156.0" width="290.0" height="76.0" rx="10.0" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+  <text x="201.0" y="174.0" text-anchor="middle" class="node-type">步骤 1 · 祖先合入</text>
+  <text data-text-role="title" data-full-text="git branch --merged" data-text-max-width="266.0" x="201.0" y="200.0" text-anchor="middle" class="node-title" font-size="18">git branch --merged</text>
+  <text data-text-role="subtitle" data-full-text="对齐主干 + --extra-base 锚点" data-text-max-width="266.0" x="201.0" y="222.0" text-anchor="middle" class="node-sub" font-size="12">对齐主干 + --extra-base 锚点</text>
+  </g>
+  <g id="node-w2" data-graph-role="node" data-node-id="w2" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="56,276,346,352">
+  <rect x="56.0" y="276.0" width="290.0" height="76.0" rx="10.0" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+  <text x="201.0" y="294.0" text-anchor="middle" class="node-type">步骤 2 · 等价补丁</text>
+  <text data-text-role="title" data-full-text="git cherry &lt;base&gt;" data-text-max-width="266.0" x="201.0" y="320.0" text-anchor="middle" class="node-title" font-size="18">git cherry &lt;base&gt;</text>
+  <text data-text-role="subtitle" data-full-text="精准识别 cherry-pick 与 rebase" data-text-max-width="266.0" x="201.0" y="342.0" text-anchor="middle" class="node-sub" font-size="12">精准识别 cherry-pick 与 rebase</text>
+  </g>
+  <g id="node-w3" data-graph-role="node" data-node-id="w3" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="56,396,346,472">
+  <rect x="56.0" y="396.0" width="290.0" height="76.0" rx="10.0" fill="#0f172a" stroke="#a78bfa" stroke-width="1.8"/>
+  <text x="201.0" y="414.0" text-anchor="middle" class="node-type">步骤 3 · 虚拟 Squash</text>
+  <text data-text-role="title" data-full-text="隔离 GIT_OBJECT_DIR" data-text-max-width="266.0" x="201.0" y="440.0" text-anchor="middle" class="node-title" font-size="18">隔离 GIT_OBJECT_DIR</text>
+  <text data-text-role="subtitle" data-full-text="临时 commit-tree 探测，0 写入真仓" data-text-max-width="266.0" x="201.0" y="462.0" text-anchor="middle" class="node-sub" font-size="12">临时 commit-tree 探测，0 写入真仓</text>
+  </g>
+  <g id="node-t0" data-graph-role="node" data-node-id="t0" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="436,156,744,232">
+  <rect x="436.0" y="156.0" width="308.0" height="76.0" rx="10.0" fill="#052e16" stroke="#22c55e" stroke-width="1.8"/>
+  <text x="590.0" y="174.0" text-anchor="middle" class="node-type">TIER 0 · 安全自动</text>
+  <text data-text-role="title" data-full-text="已合入 / 断链 / 祖先分支" data-text-max-width="284.0" x="590.0" y="200.0" text-anchor="middle" class="node-title" font-size="18">已合入 / 断链 / 祖先分支</text>
+  <text data-text-role="subtitle" data-full-text="干净且已过 24 小时冷窗期" data-text-max-width="284.0" x="590.0" y="222.0" text-anchor="middle" class="node-sub" font-size="12">干净且已过 24 小时冷窗期</text>
+  </g>
+  <g id="node-t1" data-graph-role="node" data-node-id="t1" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="436,276,744,352">
+  <rect x="436.0" y="276.0" width="308.0" height="76.0" rx="10.0" fill="#082f49" stroke="#06b6d4" stroke-width="1.8"/>
+  <text x="590.0" y="294.0" text-anchor="middle" class="node-type">TIER 1 · 缓存瘦身</text>
+  <text data-text-role="title" data-full-text="未跟踪构建与依赖目录" data-text-max-width="284.0" x="590.0" y="320.0" text-anchor="middle" class="node-title" font-size="18">未跟踪构建与依赖目录</text>
+  <text data-text-role="subtitle" data-full-text="先过 ls-files 确认再释 GB 空间" data-text-max-width="284.0" x="590.0" y="342.0" text-anchor="middle" class="node-sub" font-size="12">先过 ls-files 确认再释 GB 空间</text>
+  </g>
+  <g id="node-t2" data-graph-role="node" data-node-id="t2" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="436,396,744,472">
+  <rect x="436.0" y="396.0" width="308.0" height="76.0" rx="10.0" fill="#451a03" stroke="#f59e0b" stroke-width="1.8"/>
+  <text x="590.0" y="414.0" text-anchor="middle" class="node-type">TIER 2 · 需人审确认</text>
+  <text data-text-role="title" data-full-text="未合入 / 脏工作区 / gate-*" data-text-max-width="284.0" x="590.0" y="440.0" text-anchor="middle" class="node-title" font-size="18">未合入 / 脏工作区 / gate-*</text>
+  <text data-text-role="subtitle" data-full-text="必须显式传入 --allow-review" data-text-max-width="284.0" x="590.0" y="462.0" text-anchor="middle" class="node-sub" font-size="12">必须显式传入 --allow-review</text>
+  </g>
+  <g id="node-t3" data-graph-role="node" data-node-id="t3" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="436,516,744,592">
+  <rect x="436.0" y="516.0" width="308.0" height="76.0" rx="10.0" fill="#450a0a" stroke="#ef4444" stroke-width="1.8"/>
+  <text x="590.0" y="534.0" text-anchor="middle" class="node-type">TIER 3 · 故障关闭红线</text>
+  <text data-text-role="title" data-full-text="保护分支 / 活跃 / .delivery" data-text-max-width="284.0" x="590.0" y="560.0" text-anchor="middle" class="node-title" font-size="18">保护分支 / 活跃 / .delivery</text>
+  <text data-text-role="subtitle" data-full-text="lsof 占用 / 锁文件 / .fbk-keep" data-text-max-width="284.0" x="590.0" y="582.0" text-anchor="middle" class="node-sub" font-size="12">lsof 占用 / 锁文件 / .fbk-keep</text>
+  </g>
+  <g id="node-v1" data-graph-role="node" data-node-id="v1" data-semantic-role="cylinder" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="834,156,1124,232">
+  <ellipse cx="979.0" cy="165.5" rx="145.0" ry="9.5" fill="#1e1b4b" stroke="#818cf8" stroke-width="2.2"/>
+  <rect x="834.0" y="165.5" width="290.0" height="57.0" fill="#1e1b4b" stroke="#818cf8" stroke-width="2.2"/>
+  <ellipse cx="979.0" cy="222.5" rx="145.0" ry="9.5" fill="#1e1b4b" stroke="#818cf8" stroke-width="2.2"/>
+  <ellipse cx="979.0" cy="184.88" rx="145.0" ry="9.5" fill="none" stroke="#818cf8" stroke-opacity="0.45" stroke-width="1.2"/>
+  <ellipse cx="979.0" cy="201.6" rx="145.0" ry="9.5" fill="none" stroke="#818cf8" stroke-opacity="0.25" stroke-width="1.2"/>
+  <text data-text-role="title" data-full-text="临时 Ref 完整 Bundle" data-text-max-width="266.0" x="979.0" y="188.0" text-anchor="middle" class="node-title" font-size="18">临时 Ref 完整 Bundle</text>
+  <text data-text-role="subtitle" data-full-text="+ 未跟踪 tar.gz + diff 补丁包" data-text-max-width="266.0" x="979.0" y="212.0" text-anchor="middle" class="node-sub" font-size="12">+ 未跟踪 tar.gz + diff 补丁包</text>
+  </g>
+  <g id="node-v2" data-graph-role="node" data-node-id="v2" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="834,276,1124,352">
+  <rect x="834.0" y="276.0" width="290.0" height="76.0" rx="10.0" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+  <text x="979.0" y="294.0" text-anchor="middle" class="node-type">审计台账</text>
+  <text data-text-role="title" data-full-text="receipts.jsonl 收据" data-text-max-width="266.0" x="979.0" y="320.0" text-anchor="middle" class="node-title" font-size="18">receipts.jsonl 收据</text>
+  <text data-text-role="subtitle" data-full-text="支持 fbk restore &lt;id&gt; --apply" data-text-max-width="266.0" x="979.0" y="342.0" text-anchor="middle" class="node-sub" font-size="12">支持 fbk restore &lt;id&gt; --apply</text>
+  </g>
+  <g id="node-v3" data-graph-role="node" data-node-id="v3" data-semantic-role="rect" data-motion-role="" data-motion-stage="" data-motion-order="" data-parent="" data-deployment-id="" data-topic-id="" data-span-id="" data-station-order="" data-status="" data-start-ms="" data-duration-ms="" data-parent-span="" data-graph-bounds="834,396,1124,472">
+  <rect x="834.0" y="396.0" width="290.0" height="76.0" rx="10.0" fill="#0f172a" stroke="#22c55e" stroke-width="1.8"/>
+  <text x="979.0" y="414.0" text-anchor="middle" class="node-type">代理 FSCK 门禁</text>
+  <text data-text-role="title" data-full-text="repair-alternates 修复" data-text-max-width="266.0" x="979.0" y="440.0" text-anchor="middle" class="node-title" font-size="18">repair-alternates 修复</text>
+  <text data-text-role="subtitle" data-full-text="发现对象缺失立即拒绝断开引用" data-text-max-width="266.0" x="979.0" y="462.0" text-anchor="middle" class="node-sub" font-size="12">发现对象缺失立即拒绝断开引用</text>
+  </g>
+  <g id="footer" data-graph-role="reserved" data-graph-bounds="40,652,432,668">
+  <text x="40.0" y="664.0" class="footnote">Style 2 · Dark Terminal · 所有只读探测强制携带 --no-optional-locks</text>
+  </g>
+</svg>

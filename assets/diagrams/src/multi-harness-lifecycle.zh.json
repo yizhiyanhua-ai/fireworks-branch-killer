@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "mode": "architecture",
+  "template_type": "architecture",
+  "style": 4,
+  "quality_profile": "showcase",
+  "text_policy": "strict",
+  "width": 1180,
+  "height": 640,
+  "title": "七大 Harness 集成与全生命周期防复发治理流",
+  "subtitle": "工具调用时事前拦截、任务合入后用完即焚，以及跨工具统一批量安全治理",
+  "containers": [
+    { "id": "harnesses", "x": 36, "y": 104, "width": 312, "height": 460, "label": "兼容 7 款主流 AI Harness" },
+    { "id": "hooks", "x": 398, "y": 104, "width": 384, "height": 460, "label": "全周期主动 Hooks 与护栏" },
+    { "id": "commands", "x": 832, "y": 104, "width": 312, "height": 460, "label": "fbk.py 核心治理命令集" }
+  ],
+  "nodes": [
+    {
+      "id": "h1", "kind": "rect", "x": 56, "y": 154, "width": 272, "height": 92,
+      "type_label": "JSON HOOKS + SKILL", "label": "AGY & Claude Code",
+      "sublabel": "SessionStart + PreToolUse",
+      "fill": "#ffffff", "stroke": "#3b82f6", "flat": true
+    },
+    {
+      "id": "h2", "kind": "rect", "x": 56, "y": 290, "width": 272, "height": 92,
+      "type_label": "共享 SKILL + HOOK", "label": "Codex CLI",
+      "sublabel": "~/.codex/hooks.json + skills",
+      "fill": "#ffffff", "stroke": "#10b981", "flat": true
+    },
+    {
+      "id": "h3", "kind": "rect", "x": 56, "y": 426, "width": 272, "height": 92,
+      "type_label": "AGENT SKILLS 标准", "label": "DeepSeek / Amy / T3 / Orca",
+      "sublabel": ".agents/skills + 环境自发现",
+      "fill": "#ffffff", "stroke": "#8b5cf6", "flat": true
+    },
+    {
+      "id": "k1", "kind": "rect", "x": 418, "y": 154, "width": 344, "height": 92,
+      "type_label": "会话启动体检 (<1s)", "label": "超阈值温和卫生提醒",
+      "sublabel": "按 Harness 隔离 6 小时冷却防刷屏",
+      "fill": "#eff6ff", "stroke": "#3b82f6", "flat": true
+    },
+    {
+      "id": "k2", "kind": "hexagon", "x": 418, "y": 290, "width": 344, "height": 92,
+      "type_label": "调用前硬阻断", "label": "源头阻止膨胀与套娃",
+      "sublabel": "拦截本地 /tmp remote 与超配额建树",
+      "fill": "#fffbeb", "stroke": "#f59e0b", "flat": true
+    },
+    {
+      "id": "k3", "kind": "rect", "x": 418, "y": 426, "width": 344, "height": 92,
+      "type_label": "任务合入收尾", "label": "fbk close (用完即焚)",
+      "sublabel": "PR 合入后即刻清理已并工作树与分支",
+      "fill": "#ecfdf5", "stroke": "#10b981", "flat": true
+    },
+    {
+      "id": "c1", "kind": "rect", "x": 852, "y": 154, "width": 272, "height": 92,
+      "type_label": "日常巡检与瘦身", "label": "scan / plan / clean / slim",
+      "sublabel": "--harness --older-than --sort",
+      "fill": "#ffffff", "stroke": "#e5e7eb", "flat": true
+    },
+    {
+      "id": "c2", "kind": "rect", "x": 852, "y": 290, "width": 272, "height": 92,
+      "type_label": "重灾区清理与割接", "label": "prune-remotes / cutover",
+      "sublabel": "repair-alternates / audit",
+      "fill": "#ffffff", "stroke": "#e5e7eb", "flat": true
+    },
+    {
+      "id": "c3", "kind": "rect", "x": 852, "y": 426, "width": 272, "height": 92,
+      "type_label": "自检接入与回滚", "label": "doctor / install / restore",
+      "sublabel": "跨 7 大工具幂等配置与一键恢复",
+      "fill": "#ffffff", "stroke": "#e5e7eb", "flat": true
+    }
+  ],
+  "arrows": [
+    { "id": "a1", "source": "h1", "target": "k1", "source_port": "right", "target_port": "left", "flow": "control" },
+    { "id": "a2", "source": "h2", "target": "k2", "source_port": "right", "target_port": "left", "flow": "control" },
+    { "id": "a3", "source": "h3", "target": "k3", "source_port": "right", "target_port": "left", "flow": "control" },
+    { "id": "a4", "source": "k1", "target": "c1", "source_port": "right", "target_port": "left", "flow": "read" },
+    { "id": "a5", "source": "k2", "target": "c2", "source_port": "right", "target_port": "left", "flow": "write" },
+    { "id": "a6", "source": "k3", "target": "c3", "source_port": "right", "target_port": "left", "flow": "control" }
+  ],
+  "footer": "Style 4 · Notion Clean · 一套确定性引擎，兼容七大工具，零生态锁死",
+  "footer_x": 40,
+  "footer_y": 604
+}
