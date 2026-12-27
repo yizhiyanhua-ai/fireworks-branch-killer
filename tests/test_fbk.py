@@ -915,12 +915,14 @@ class TestFireworksBranchKiller(unittest.TestCase):
         import re as _re
 
         v = json.loads(self.run_fbk(["version", "--format", "json"]).stdout)
-        self.assertEqual(v["version"], "1.1.1")
+        self.assertEqual(v["version"], "1.2.0")
         self.assertTrue(Path(v["skill_root"]).is_dir())
         fbk_text = FBK_PATH.read_text(encoding="utf-8")
+        fbk_disk_text = (SCRIPTS_DIR / "fbk_disk.py").read_text(encoding="utf-8")
         hook_text = HOOK_PATH.read_text(encoding="utf-8")
         home_pat = _re.compile(r"(/Users/|/home/)[A-Za-z0-9._-]+/")
         self.assertIsNone(home_pat.search(fbk_text))
+        self.assertIsNone(home_pat.search(fbk_disk_text))
         self.assertIsNone(home_pat.search(hook_text))
 
     def test_26_doctor_space_saving_tips_and_gitignore_trap(self) -> None:

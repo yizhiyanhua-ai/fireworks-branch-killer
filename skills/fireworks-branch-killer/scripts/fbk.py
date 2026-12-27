@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-fireworks-branch-killer (fbk) deterministic safety engine (v2.1).
+fireworks-branch-killer (fbk) deterministic safety engine (v2.2 / fbk v1.2.0).
 
-Zero third-party dependencies (Python 3.9+ stdlib + system git).
-Manages, audits, slims, closes, cleans, installs, repairs, bundles, and restores
-git worktrees and feature branches across AI coding harnesses (Claude Code, Codex,
-AGY, DeepSeek Harness, Amy, T3 Code, Orca).
+Zero third-party dependencies (Python 3.9+ stdlib + system git / lsof / ps / df / tmutil).
+Manages, audits, slims, closes, cleans, purges, installs, repairs, bundles, and restores
+git worktrees, feature branches, and heavy non-Git artifact directories across AI coding
+harnesses (Claude Code, Codex, AGY, DeepSeek Harness, Amy, T3 Code, Orca).
 """
 
 from __future__ import annotations
@@ -29,7 +29,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-VERSION = "1.1.1"
+VERSION = "1.2.0"
+
+_FBK_SCRIPTS_DIR = str(Path(__file__).resolve().parent)
+if _FBK_SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _FBK_SCRIPTS_DIR)
+import fbk_disk  # noqa: E402
 DEFAULT_STATE_DIR = os.path.join(
     os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")),
     "fireworks-branch-killer",
@@ -186,6 +191,10 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         "branch_count_per_repo": 100,
         "broken_worktree_count": 1,
     },
+    "purge_idle_hours": 24,
+    "purge_protect_keywords": [],
+    "purge_task_protect_keywords": ["finance", "rollback", "price-sheet"],
+    "purge_nested_containers": sorted(fbk_disk.DEFAULT_NESTED_CONTAINERS),
 }
 
 
@@ -2359,6 +2368,164 @@ def build_plan(scan: ScanResult, target_tiers: Set[int], allow_review: bool) -> 
     }
 
 
+def cmd_audit_disk(args: argparse.Namespace, cfg: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
+    roots = list(args.root) if args.root else [os.getcwd()]
+    idle_hours = args.idle_hours if args.idle_hours is not None else float(cfg.get("purge_idle_hours", 24))
+    payload = fbk_disk.audit_disk(
+        roots=roots,
+        depth=max(1, int(args.depth)),
+        top_n=int(args.top),
+        idle_hours=idle_hours,
+        no_proc_check=bool(args.no_proc_check),
+    )
+    if args.out_tsv:
+        fbk_disk.write_audit_tsv(args.out_tsv, payload["entries"])
+        payload["out_tsv"] = args.out_tsv
+    return (0 if not payload["errors"] else 1), payload
+
+
+def cmd_purge(args: argparse.Namespace, cfg: Dict[str, Any], state_dir: Path) -> Tuple[int, Dict[str, Any]]:
+    idle_hours = args.idle_hours if args.idle_hours is not None else float(cfg.get("purge_idle_hours", 24))
+    protect_kws = list(cfg.get("purge_protect_keywords", []) or []) + list(args.protect_keyword or [])
+    task_kws = list(cfg.get("purge_task_protect_keywords", []) or []) + list(args.task_protect_keyword or [])
+    nested_cfg = cfg.get("purge_nested_containers")
+    nested_set = set(nested_cfg) if isinstance(nested_cfg, list) and nested_cfg else None
+    roots = list(args.root or [])
+
+    if args.apply and not args.from_manifest:
+        return 2, {
+            "command": "purge",
+            "mode": "refused",
+            "apply": False,
+            "errors": [
+                "Fail-Closed: `fbk purge --apply` requires a frozen manifest via `--from-manifest <path.tsv[.gz]>`. "
+                "First run planning mode with `--root <dir> --manifest-out <path.tsv[.gz]>`."
+            ],
+        }
+
+    protection = fbk_disk.ProtectionEngine(
+        protect_manifests=list(args.protect_manifest or []),
+        protect_keywords=protect_kws,
+        task_protect_keywords=task_kws,
+        scan_roots=roots,
+        nested_containers=nested_set,
+    )
+
+    if args.from_manifest:
+        try:
+            manifest_items = fbk_disk.read_frozen_manifest(args.from_manifest)
+        except (OSError, ValueError) as exc:
+            return 2, {"command": "purge", "mode": "manifest_error", "apply": False, "errors": [str(exc)]}
+
+        rc, payload = fbk_disk.execute_purge_manifest(
+            manifest_items=manifest_items,
+            protection=protection,
+            idle_hours=idle_hours,
+            independent_dirs=list(args.verify_independent or []),
+            retained_paths=list(args.verify_retained or []),
+            allowed_roots=roots or None,
+            apply=bool(args.apply),
+            allow_without_proc_check=bool(args.allow_without_proc_check),
+            report_out=args.report_out,
+            state_dir=state_dir,
+        )
+        if args.apply and payload.get("apply"):
+            vault = VaultManager(state_dir)
+            vault.append_receipt(
+                {
+                    "receipt_id": payload["receipt_id"],
+                    "command": "purge",
+                    "timestamp": payload["timestamp"],
+                    "apply": True,
+                    "from_manifest": args.from_manifest,
+                    "item_count": payload["item_count"],
+                    "volume_reclaim": payload.get("volume_reclaim"),
+                    "post_verify": (payload.get("post_verify") or {}).get("summary"),
+                    "report_path": payload.get("report_path"),
+                    "errors": payload.get("errors", []),
+                }
+            )
+            vr = payload.get("volume_reclaim") or {}
+            record_action_learning(
+                state_dir,
+                "purge",
+                max(0, int(vr.get("df_avail_delta_bytes", 0))),
+                [e["path"] for e in payload.get("executed", []) if e.get("status") == "deleted"],
+                set(roots),
+            )
+        return rc, payload
+
+    # Planning mode (strictly read-only unless writing requested --manifest-out / --report-out)
+    if not roots:
+        return 2, {"command": "purge", "mode": "plan", "apply": False, "errors": ["Must provide at least one --root <dir> (or --from-manifest <path>)."]}
+
+    try:
+        selected_cats = fbk_disk.parse_categories(args.category)
+    except ValueError as exc:
+        return 2, {"command": "purge", "mode": "plan", "apply": False, "errors": [str(exc)]}
+
+    proc_state = fbk_disk.collect_active_process_state(target_prefixes=roots, ignore_self=True)
+    candidates, blocked_items = fbk_disk.discover_purge_candidates(
+        roots=roots,
+        selected_cats=selected_cats,
+        protection=protection,
+        proc_state=proc_state,
+        idle_hours=idle_hours,
+        max_depth=max(1, int(args.max_depth)),
+    )
+    dedup_info = fbk_disk.analyze_global_dedup_and_hardlinks(candidates)
+    assertion_report = fbk_disk.run_six_assertions(
+        candidates,
+        protection=protection,
+        dedup_info=dedup_info,
+        proc_state=proc_state,
+        idle_hours=idle_hours,
+        independent_dirs=list(args.verify_independent or []),
+        allowed_roots=roots,
+        allow_without_proc_check=bool(args.allow_without_proc_check),
+    )
+
+    manifest_written = None
+    if args.manifest_out:
+        comments = [
+            f"fbk purge frozen manifest v{VERSION} generated_at={now_utc_iso()}",
+            f"roots={','.join(roots)} categories={','.join(sorted(selected_cats))} idle_hours={idle_hours}",
+            f"all_assertions_passed={assertion_report['all_passed']}",
+        ]
+        fbk_disk.write_frozen_manifest(args.manifest_out, candidates, meta_comments=comments)
+        manifest_written = args.manifest_out
+
+    payload = {
+        "command": "purge",
+        "mode": "plan",
+        "timestamp": now_utc_iso(),
+        "apply": False,
+        "roots": [fbk_disk.normpath_abs(r) for r in roots],
+        "categories": sorted(selected_cats),
+        "idle_hours": idle_hours,
+        "item_count": len(candidates),
+        "blocked_count": len(blocked_items),
+        "tier_summary": fbk_disk._summarize_tiers(candidates),
+        "dedup": fbk_disk._strip_dedup_private(dedup_info),
+        "assertions": assertion_report,
+        "candidates": [fbk_disk._strip_private_fields(c) for c in candidates],
+        "blocked_items": blocked_items[:100],
+        "manifest_out": manifest_written,
+        "df_baseline": [fbk_disk.collect_df_snapshot(r) for r in roots[:1]],
+        "local_snapshots": fbk_disk.list_apfs_local_snapshots("/"),
+        "report_path": None,
+        "errors": list(protection.manifest_errors),
+    }
+
+    if args.report_out:
+        rp = Path(os.path.expanduser(args.report_out))
+        rp.parent.mkdir(parents=True, exist_ok=True)
+        rp.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+        payload["report_path"] = str(rp)
+
+    return 0, payload
+
+
 def execute_clean(
     scan: ScanResult,
     state_dir: Path,
@@ -3861,6 +4028,7 @@ def detect_space_saving_tips(
     independent_nm_count = 0
     hardlinked_nm_count = 0
     real_venvs = 0
+    heavy_artifact_hits: List[str] = []
     trailing_slash_hits: List[str] = []
     observed_stacks: Set[str] = set()
     observed_hogs: Dict[str, Dict[str, Any]] = {}
@@ -3938,6 +4106,22 @@ def detect_space_saving_tips(
                 hp = root / hog_rel
                 if hp.exists() and not hp.is_symlink() and hp.is_dir():
                     record_hog(hog_rel, hardlinked=False)
+
+            # Detect heavy non-Git QA/build intermediate artifacts (shallow check)
+            for marker in ("overlay.tar", "build-oci", "oci-layout", "vulnerability.db", "playwright-report", "test-results"):
+                mp = root / marker
+                if mp.exists() and not mp.is_symlink():
+                    heavy_artifact_hits.append(f"{root.name}/{marker}")
+                    record_hog(marker, hardlinked=False)
+            try:
+                with os.scandir(root) as ait:
+                    for aentry in ait:
+                        if fbk_disk.ATTEMPT_DIR_RE.match(aentry.name):
+                            heavy_artifact_hits.append(f"{root.name}/{aentry.name}")
+                            record_hog("ATTEMPT-*", hardlinked=False)
+                            break
+            except OSError:
+                pass
         except OSError:
             continue
 
@@ -3957,8 +4141,29 @@ def detect_space_saving_tips(
             "pnpm_hardlink_store_prune",
             "tip",
             "js-ts",
-            "Detected pnpm / hardlinked node_modules backed by a global store. Deleting a worktree only unlinks hardlinks and frees minimal physical blocks until orphan store blobs are pruned; real exclusive hogs are target/ and .next/cache.",
-            "Run 'pnpm store prune' after cleanup bursts, and target '.next/cache' / 'target' with 'fbk slim' (or enable virtualStoreType: global).",
+            "Detected pnpm / hardlinked node_modules backed by a global store. Deleting a single hardlink entry only decrements link counts and frees minimal physical blocks until all hardlink group references (and orphan store blobs) are cleaned together; real exclusive hogs are target/ and .next/cache.",
+            "Clean linked hardlink groups together, run 'pnpm store prune' after cleanup bursts, and target '.next/cache' / 'target' with 'fbk slim' (or enable virtualStoreType: global).",
+        )
+
+    if heavy_artifact_hits:
+        uniq_hits = list(dict.fromkeys(heavy_artifact_hits))[:4]
+        add_tip(
+            "qa_artifact_separation",
+            "tip",
+            "qa-runs",
+            "Detected heavy QA/build intermediate artifacts ("
+            + ", ".join(uniq_hits)
+            + "). Mixing bulky build/retry intermediates with lightweight evidence inflates workspace disk usage.",
+            "Separate lightweight evidence (REPORT.md, JSON, screenshots, checksums) from bulky build/retry dirs, then audit with 'fbk audit-disk' and clean via two-stage 'fbk purge --manifest-out ...' -> '--from-manifest ... --apply'.",
+        )
+
+    if sys.platform == "darwin" and (heavy_artifact_hits or hardlinked_nm_count > 0):
+        add_tip(
+            "apfs_cow_and_df_accounting",
+            "tip",
+            "macos-apfs",
+            "APFS Copy-on-Write clones and local Time Machine snapshots share physical blocks, so du/logical estimates can overstate reclaimable space.",
+            "Always judge real reclaimed space using volume-level 'df -k' (and inspect 'tmutil listlocalsnapshots /') before and after batched cleanup.",
         )
 
     if has_pkg_json and not has_pnpm_global_store and (has_npm_lock or independent_nm_count >= 2):
@@ -4373,6 +4578,19 @@ def cmd_doctor(args: argparse.Namespace, cfg: Dict[str, Any], state_dir: Path) -
 
     tip_root = Path(realpath_str(args.root)) if getattr(args, "root", None) else ws_root
     space_saving_tips, obs_snapshot = detect_space_saving_tips(tip_root, discovered_primaries)
+    local_snaps = fbk_disk.list_apfs_local_snapshots("/")
+    df_snap = fbk_disk.collect_df_snapshot(str(tip_root))
+    if sys.platform == "darwin" and local_snaps.get("count", 0) > 0:
+        if not any(t.get("id") == "apfs_cow_and_df_accounting" for t in space_saving_tips):
+            space_saving_tips.append(
+                {
+                    "id": "apfs_cow_and_df_accounting",
+                    "severity": "tip",
+                    "stack": "macos-apfs",
+                    "message": f"Detected {local_snaps['count']} APFS local snapshot(s) on '/'; snapshots retain deleted blocks and skew du vs df reclaim estimates.",
+                    "action": "Measure actual space reclaimed with volume-level 'df -k' and review 'tmutil listlocalsnapshots /' after cleanups.",
+                }
+            )
     evolve_enabled = not bool(getattr(args, "no_evolve", False))
     learn_text = getattr(args, "learn", None)
     learn_stack = getattr(args, "stack", "general") or "general"
@@ -4430,6 +4648,10 @@ def cmd_doctor(args: argparse.Namespace, cfg: Dict[str, Any], state_dir: Path) -
         "space_saving_tips": space_saving_tips,
         "playbook_path": str(state_dir / "playbook.md"),
         "evolution": evo_summary,
+        "volume_health": {
+            "df": df_snap,
+            "local_snapshots": local_snaps,
+        },
         "trilogy_synergy": _discover_trilogy_skills(),
         "apply": args.apply,
     }
@@ -4581,7 +4803,49 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_slim.add_argument("--worktree", help="Optional specific worktree path to slim")
     p_slim.add_argument("--idle-days", type=float, default=None, help="Override slim_idle_days threshold")
     p_slim.add_argument("--allow-without-proc-check", action="store_true", help="Override fail-closed lsof check")
+    p_slim.add_argument("--protect-manifest", action="append", default=[], help="Protected paths/inodes TSV[.gz] manifest (repeatable)")
+    p_slim.add_argument("--protect-keyword", action="append", default=[], help="Additional Layer 1 whole-tree protect keyword (repeatable)")
+    p_slim.add_argument("--task-protect-keyword", action="append", default=[], help="Additional Layer 2 task-scope protect keyword (repeatable)")
+    p_slim.add_argument("--verify-independent", action="append", default=[], help="Retained dir to verify independence (0 symlink, nlink=1, 0 shared inode)")
+    p_slim.add_argument("--verify-retained", action="append", default=[], help="Retained path for post-apply 64B forward-read verification")
     p_slim.add_argument("--apply", action="store_true", help="Actually delete cache directories")
+
+    p_ad = sub.add_parser("audit-disk", help="Read-only concentration audit of large directories (no symlink follow, dataless-safe)")
+    p_ad.add_argument("--root", action="append", default=[], help="Root directory to audit (repeatable; default: cwd)")
+    p_ad.add_argument("--depth", type=int, default=2, help="Directory aggregation depth (default: 2)")
+    p_ad.add_argument("--top", type=int, default=30, help="Top N entries to display (default: 30; 0=all)")
+    p_ad.add_argument("--idle-hours", type=float, default=None, help="Idle window hours for activity classification (default: 24)")
+    p_ad.add_argument("--out-tsv", help="Optional output TSV[.gz] path")
+    p_ad.add_argument("--no-proc-check", action="store_true", help="Skip live lsof/ps active process detection")
+    p_ad.add_argument("--json", action="store_true", help="Alias for --format json")
+    p_ad.add_argument("--state-dir", default=os.environ.get("FBK_STATE_DIR", DEFAULT_STATE_DIR))
+    p_ad.add_argument("--config", help="Optional config JSON")
+    p_ad.add_argument("--format", choices=["text", "json"], default="text")
+
+    p_purge = sub.add_parser("purge", help="Two-stage manifest-driven safe purge for heavy non-Git artifact directories")
+    p_purge.add_argument("--root", action="append", default=[], help="Root directory to scan or constrain deletions (repeatable)")
+    p_purge.add_argument(
+        "--category",
+        action="append",
+        default=[],
+        help="Artifact category filter (comma-separated or repeatable): all, " + ", ".join(fbk_disk.PURGE_CATEGORIES),
+    )
+    p_purge.add_argument("--max-depth", type=int, default=8, help="Max directory discovery depth (default: 8)")
+    p_purge.add_argument("--idle-hours", type=float, default=None, help="Minimum idle hours required before purging (default: 24)")
+    p_purge.add_argument("--manifest-out", help="Write frozen TSV[.gz] manifest during planning mode")
+    p_purge.add_argument("--from-manifest", help="Execute/validate strictly from frozen TSV[.gz] manifest")
+    p_purge.add_argument("--protect-manifest", action="append", default=[], help="Protected paths/inodes TSV[.gz] manifest (repeatable)")
+    p_purge.add_argument("--protect-keyword", action="append", default=[], help="Additional Layer 1 whole-tree protect keyword (repeatable)")
+    p_purge.add_argument("--task-protect-keyword", action="append", default=[], help="Additional Layer 2 task-scope protect keyword (repeatable)")
+    p_purge.add_argument("--verify-independent", action="append", default=[], help="Retained dir to verify independence (0 symlink, nlink=1, 0 shared inode)")
+    p_purge.add_argument("--verify-retained", action="append", default=[], help="Retained path for post-apply 64B forward-read verification")
+    p_purge.add_argument("--report-out", help="Optional JSON audit report output path")
+    p_purge.add_argument("--allow-without-proc-check", action="store_true", help="Override fail-closed lsof check")
+    p_purge.add_argument("--json", action="store_true", help="Alias for --format json")
+    p_purge.add_argument("--apply", action="store_true", help="Execute deletion strictly from --from-manifest after all 6 assertions pass")
+    p_purge.add_argument("--state-dir", default=os.environ.get("FBK_STATE_DIR", DEFAULT_STATE_DIR))
+    p_purge.add_argument("--config", help="Optional config JSON")
+    p_purge.add_argument("--format", choices=["text", "json"], default="text")
 
     p_close = sub.add_parser("close", help="Close a finished or abandoned feature branch/worktree")
     p_close.add_argument("--repo", help="Primary repo path")
@@ -4698,6 +4962,22 @@ def main(argv: Optional[List[str]] = None) -> int:
     state_dir = Path(realpath_str(args.state_dir)) if os.path.exists(args.state_dir) else Path(os.path.abspath(args.state_dir))
     cfg = load_config(state_dir, getattr(args, "config", None))
 
+    if args.command == "audit-disk":
+        rc, payload = cmd_audit_disk(args, cfg)
+        if args.format == "json" or getattr(args, "json", False):
+            print(json.dumps(payload, indent=2, ensure_ascii=False))
+        else:
+            print(fbk_disk.format_audit_disk_text(payload))
+        return rc
+
+    if args.command == "purge":
+        rc, payload = cmd_purge(args, cfg, state_dir)
+        if args.format == "json" or getattr(args, "json", False):
+            print(json.dumps(payload, indent=2, ensure_ascii=False))
+        else:
+            print(fbk_disk.format_purge_text(payload))
+        return rc
+
     if args.command == "install":
         rc, payload = cmd_install(args)
         if args.format == "json":
@@ -4735,6 +5015,14 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(
                 f"Playbook ({payload.get('playbook_path')}): evolved={evo.get('evolved')} | runs={evo.get('doctor_runs', 0)} | cumulative_freed={evo.get('cumulative_freed_human', '0 B')}"
             )
+            vh = payload.get("volume_health") or {}
+            vh_df = vh.get("df") or {}
+            vh_snaps = vh.get("local_snapshots") or {}
+            if vh_df.get("ok"):
+                snap_str = f" | APFS snapshots={vh_snaps.get('count', 0)}" if vh_snaps.get("supported") else ""
+                print(
+                    f"Volume ({vh_df.get('mounted_on')}): avail={vh_df.get('avail_human')} ({vh_df.get('capacity_pct')}% used){snap_str}"
+                )
             if evo.get("newly_resolved"):
                 print("Resolved since last check: " + ", ".join(evo["newly_resolved"]))
             if payload.get("space_saving_tips"):
@@ -4851,23 +5139,161 @@ def main(argv: Optional[List[str]] = None) -> int:
             scan.worktrees = [w for w in scan.worktrees if w.path == target_wt]
             scan.branches = []
         filter_and_sort_scan(scan, args.harness, args.older_than, args.sort)
-        receipt = execute_clean(
-            scan,
-            state_dir=state_dir,
-            target_tiers={1},
-            allow_review=False,
-            allow_dirty=False,
-            apply=args.apply,
-            run_gc=False,
-            allow_without_proc_check=args.allow_without_proc_check,
+
+        protect_manifests = list(getattr(args, "protect_manifest", None) or [])
+        protect_kws = list(cfg.get("purge_protect_keywords", []) or []) + list(getattr(args, "protect_keyword", None) or [])
+        task_kws = list(cfg.get("purge_task_protect_keywords", []) or []) + list(getattr(args, "task_protect_keyword", None) or [])
+        indep_dirs = list(getattr(args, "verify_independent", None) or [])
+        ret_paths = list(getattr(args, "verify_retained", None) or [])
+
+        protection = fbk_disk.ProtectionEngine(
+            protect_manifests=protect_manifests,
+            protect_keywords=protect_kws,
+            task_protect_keywords=task_kws,
+            scan_roots=[scan.target] if scan.target else [],
         )
+        protected_skipped: List[Dict[str, Any]] = []
+        dedup_items: List[Dict[str, Any]] = []
+        for wt in scan.worktrees:
+            if wt.kind == "primary" or wt.tier == 3 or not wt.slimmable_dirs:
+                continue
+            kept_dirs: List[str] = []
+            for cdir in wt.slimmable_dirs:
+                meta = fbk_disk.scan_tree_metadata(
+                    cdir,
+                    special_rel_predicate=protection.is_special_rel_path,
+                    collect_inodes=True,
+                )
+                reasons = protection.check_candidate(
+                    cdir,
+                    tree_inodes=set(meta["inodes"].keys()),
+                    tree_rel_paths=meta["special_rel_paths"],
+                )
+                if reasons:
+                    protected_skipped.append({"path": cdir, "worktree": wt.path, "reasons": reasons})
+                else:
+                    kept_dirs.append(cdir)
+                    dedup_items.append({"path": cdir, **meta})
+            wt.slimmable_dirs = kept_dirs
+            if not args.no_size:
+                wt.slimmable_bytes = sum(
+                    int(it["allocated_bytes"]) for it in dedup_items if it["path"] in kept_dirs
+                )
+
+        dedup_info = fbk_disk.analyze_global_dedup_and_hardlinks(dedup_items)
+        indep_check = fbk_disk.verify_retained_independence(
+            indep_dirs,
+            [it["path"] for it in dedup_items],
+            dedup_info.get("candidate_inode_set", set()),
+        )
+
+        df_before = fbk_disk.collect_df_snapshot(scan.target or "/")
+        if args.apply and not indep_check["passed"]:
+            receipt = {
+                "receipt_id": VaultManager(state_dir).new_receipt_id(),
+                "command": "slim",
+                "timestamp": now_utc_iso(),
+                "apply": False,
+                "target": scan.target,
+                "tiers": [1],
+                "executed": [],
+                "skipped_count": len(protected_skipped),
+                "protected_skipped": protected_skipped,
+                "dedup_summary": fbk_disk._strip_dedup_private(dedup_info),
+                "hardlink_groups": dedup_info["intra_candidate_groups"],
+                "retained_independence": indep_check,
+                "df_before": df_before,
+                "errors": ["Fail-Closed: retained independence verification failed before slim --apply."],
+                "freed_bytes": 0,
+                "freed_human": "0 B",
+            }
+            if args.format == "json":
+                print(json.dumps(receipt, indent=2, ensure_ascii=False))
+            else:
+                print(f"ERROR: {receipt['errors'][0]}", file=sys.stderr)
+            return 2
+
+        # Perform slim using zero-boundary deletion (no parent chmod)
+        plan = build_plan(scan, {1}, allow_review=False)
+        vault = VaultManager(state_dir)
+        receipt_id = vault.new_receipt_id()
+        errors: List[str] = []
+        executed: List[Dict[str, Any]] = []
+        freed_bytes = 0
+        if args.apply and scan.active_proc_check == "unavailable" and not args.allow_without_proc_check:
+            errors.append(
+                "Refused batch --apply because active process check (lsof) is unavailable. Pass --allow-without-proc-check to override."
+            )
+        else:
+            wt_lookup = {w.path: w for w in scan.worktrees}
+            for act in plan["actions"]:
+                if act["action"] != "slim_worktree":
+                    continue
+                wt = wt_lookup[act["path"]]
+                slimmed: List[str] = []
+                slim_freed = 0
+                for cdir in wt.slimmable_dirs:
+                    if os.path.isdir(cdir) and not os.path.islink(cdir):
+                        sz = dir_size_bytes(cdir)
+                        if args.apply:
+                            dres = fbk_disk.safe_delete_target_no_parent_chmod(cdir, allowed_roots=[wt.path])
+                            if dres["status"] == "deleted":
+                                slimmed.append(cdir)
+                                slim_freed += sz
+                            else:
+                                for e in dres.get("errors", []):
+                                    errors.append(f"{cdir}: {e}")
+                                if dres["status"] == "partial_readonly_parent_shell":
+                                    slimmed.append(cdir)
+                                    slim_freed += sz
+                        else:
+                            slimmed.append(cdir)
+                            slim_freed += sz
+                freed_bytes += slim_freed
+                executed.append({**act, "status": "slimmed" if args.apply else "dry_run", "slimmed_dirs": slimmed, "freed_bytes": slim_freed})
+
+        df_after = fbk_disk.collect_df_snapshot(scan.target or "/") if args.apply else df_before
+        post_verify = fbk_disk.verify_retained_paths(indep_dirs + ret_paths) if args.apply else None
+        if post_verify and not post_verify["passed"]:
+            errors.append(f"Post-apply verification failed: {post_verify['summary']}")
+
+        receipt = {
+            "receipt_id": receipt_id,
+            "command": "slim",
+            "timestamp": now_utc_iso(),
+            "apply": bool(args.apply and not (scan.active_proc_check == "unavailable" and not args.allow_without_proc_check)),
+            "target": scan.target,
+            "tiers": [1],
+            "executed": executed,
+            "skipped_count": len(plan["skipped"]) + len(protected_skipped),
+            "protected_skipped": protected_skipped,
+            "dedup_summary": fbk_disk._strip_dedup_private(dedup_info),
+            "hardlink_groups": dedup_info["intra_candidate_groups"],
+            "retained_independence": indep_check,
+            "df_before": df_before,
+            "df_after": df_after,
+            "post_verify": post_verify,
+            "errors": errors,
+            "freed_bytes": freed_bytes,
+            "freed_human": human_bytes(freed_bytes),
+            "vault_dir": None,
+            "vault_entries": [],
+        }
+        if args.apply and receipt["apply"]:
+            vault.append_receipt(receipt)
+            if executed or freed_bytes > 0:
+                slim_dirs = [d for act in executed for d in act.get("slimmed_dirs", [])]
+                act_repos = {act.get("repo") for act in executed if act.get("repo")}
+                record_action_learning(state_dir, "slim", freed_bytes, slim_dirs, {r for r in act_repos if r})
         if args.format == "json":
             print(json.dumps(receipt, indent=2, ensure_ascii=False))
         else:
             mode_tag = "APPLIED" if args.apply else "DRY-RUN"
-            print(f"[{mode_tag}] slim actions={len(receipt['executed'])}, freed={receipt['freed_human']}")
+            print(f"[{mode_tag}] slim actions={len(receipt['executed'])}, freed={receipt['freed_human']}, protected_skipped={len(protected_skipped)}")
             for ex in receipt["executed"]:
                 print(f"  - {ex['path']}: {len(ex.get('slimmed_dirs', []))} cache dirs ({human_bytes(ex.get('freed_bytes', 0))})")
+            if post_verify and not post_verify.get("skipped"):
+                print(f"  Post-verify: {post_verify['summary']}")
             for e in receipt["errors"]:
                 print(f"  ERROR: {e}", file=sys.stderr)
         return 0 if not receipt["errors"] else 1

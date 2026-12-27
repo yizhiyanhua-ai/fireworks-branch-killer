@@ -1,6 +1,6 @@
-# `fireworks-branch-killer` 安全策略与分级判定规范（v2.1）
+# `fireworks-branch-killer` 安全策略与分级判定规范（v2.2 / fbk v1.2.0）
 
-本文档定义 `fbk.py` 对分支、Worktree、临时目录（`gate-*`）、Remote 与 Alternates 的确定性判定规则、Fail-Closed 门禁与可恢复机制。
+本文档定义 `fbk.py`（及 `fbk_disk.py`）对分支、Worktree、临时目录（`gate-*`）、Remote、Alternates 与非 Git 大型产物目录的确定性判定规则、Fail-Closed 门禁与可恢复机制。
 
 ---
 
@@ -47,3 +47,25 @@
 1. **批量聚合防放大**：任何批处理归档必须按仓库聚合为单份多引用包，严禁在循环内逐分支重打全仓库历史；CI 由 `test_33_scale_canary_no_vault_amplification` 强制守卫（30 条共享 2 MiB 不可压缩历史的分支归档后，Vault 总体积必须严格 `< 1.5×` 基准单包）。
 2. **写前空间门禁与浅克隆防护**：写入 Vault / Cutover 导出前强校验 `shutil.disk_usage >= min_free_disk_gb`（默认 `5.0 GiB`，可通过 `--min-free-gb` 覆盖），空间不足时 Fail-Closed 拒写并中止删除；检测到浅克隆（`git rev-parse --is-shallow-repository`）默认拒绝生成不可靠残包并保留源分支（除非显式传递 `--allow-shallow-vault`）。
 3. **写后完整性校验**：每个 `.bundle` 写入后强制执行 `git bundle verify` 与 `git bundle list-heads` 全条目 `(ref, sha)` 校验，任一项不匹配立即删除残包并中止源分支删除。
+
+---
+
+## 六、非 Git 大型目录双阶段清理契约（`audit-disk` & `purge`）
+
+1. **零下载、不跟随软链画像（`audit-disk`）**：只读遍历仅使用 `os.scandir` + `os.lstat`，绝不跟随 symlink，识别 macOS `SF_DATALESS`/`UF_DATALESS` 占位文件并按物理分配量 `0` 统计，避免触发 iCloud 下载。
+2. **两层保护作用域 + `(dev, inode)` 全树硬拦截**：
+   - **第一层（全树红线）**：支持 `--protect-manifest`（`.tsv[.gz]` / `.txt[.gz]`，兼容表头与脱敏路径纯 `dev\tinode` 记录）转换为规范路径集合与 `(dev, inode)` 集合做全树硬拦截，覆盖硬链接别名与脱敏路径；同时内置/支持 `--protect-keyword` 扩展拦截 `DONE`、`.fbk-keep`、`.delivery`、`Application Support/orca`、`artifacts/pipeline-metrics`、`com.apple.*` 及系统根目录。
+   - **第二层（任务目录级拦截）**：对易在源码或依赖中撞名的关键词（如 `finance`、`rollback`、`price-sheet`，可经 `--task-protect-keyword` 扩展），仅在进入 `source/`、`src/`、`node_modules/`、`vendor/`、`ATTEMPT-*` 等嵌套容器之前的任务目录层级生效。
+3. **盘点与执行严格解耦**：`fbk purge --apply` 若未显式传入 `--from-manifest <path.tsv[.gz]>`，一律 Fail-Closed 退出（状态码 `2`）。冻结清单字段固定为：`tier`, `category`, `path`, `allocated_bytes`, `logical_bytes`, `file_count`, `protection_check`。
+4. **6 项机器硬断言（Fail-Closed）**：执行前重新实时核验全部 6 项断言，任一失败即零删除中止：
+   - `1_all_exist`：清单路径全部存在；
+   - `2_zero_path_overlap`：`normpath` 与 `realpath` 两套表示下零包含重叠；
+   - `3_zero_protected_hits`：零命中保护路径、受保护 `(dev, inode)`、两层规则、symlink 目标或越界路径；
+   - `4_zero_active_handles_and_idle`：实时 `lsof` + `ps` 零活跃引用且全部超过 `--idle-hours` 冷静期（`lsof` 不可用默认 Fail-Closed）；
+   - `5_retained_independence`：`--verify-independent` 目录满足 `0` symlink、`nlink=1`、与待删集合 `0` 共享 `(dev, inode)` 且零路径重叠；
+   - `6_global_inode_dedup`：完成全局 `(dev, inode)` 去重、硬链接共享组联动提示及外部硬链接残余核算。
+5. **分批受控逐条删与零越界权限边界**：
+   - 自动按 `B1_heavy_blobs_caches` → `B2_build_artifacts` → `B3_retry_runs` → `B4_many_small_files` 分批执行；
+   - 每批前再次运行实时 `lsof` + `ps` + `mtime` 复检，新活跃或新修改项自动跳过，绝不强杀进程；
+   - 仅允许对 `target_real` 内部非 symlink 子项局部 `chmod u+w`（目录附加 `u+x`），**严禁越界修改清单外父目录权限**；若父目录只读导致顶层空壳无法 `rmdir`，保留空壳并将 `PermissionError` 写入报告。
+6. **删后 64 字节正向读头验收与 APFS 实测口径**：自动对 `--verify-independent` 与 `--verify-retained` 路径逐项验证存在性并打开读取前 64 字节输出 `N/N PASS`；清理前后及每批后记录 `df -k`（含 `iused`/`ifree`）与 `tmutil listlocalsnapshots /`，以卷级实测净增空间与回收实现率为准，完整结果落盘 `--report-out` 或 `<state_dir>/reports/`。

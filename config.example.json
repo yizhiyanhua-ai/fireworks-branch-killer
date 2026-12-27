@@ -117,5 +117,31 @@
     "worktree_count": 20,
     "branch_count_per_repo": 100,
     "broken_worktree_count": 1
-  }
+  },
+  "purge_idle_hours": 24,
+  "purge_protect_keywords": [],
+  "purge_task_protect_keywords": [
+    "finance",
+    "rollback",
+    "price-sheet"
+  ],
+  "purge_nested_containers": [
+    ".gradle",
+    ".next",
+    ".nuxt",
+    ".venv",
+    "DerivedData",
+    "__pycache__",
+    "build",
+    "build-oci",
+    "dist",
+    "go-build",
+    "gocache",
+    "node_modules",
+    "oci-layout",
+    "source",
+    "src",
+    "target",
+    "vendor"
+  ]
 }

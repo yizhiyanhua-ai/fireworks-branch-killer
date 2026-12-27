@@ -5,6 +5,23 @@ All notable changes to `fireworks-branch-killer` will be documented in this file
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-27
+
+### Added
+- **Read-Only Concentration Profiler (`fbk audit-disk`)**: Pure `os.scandir`/`os.lstat` traversal (never follows symlinks, detects and skips macOS `SF_DATALESS`/`UF_DATALESS` cloud placeholders without triggering downloads) reporting L1/L2 allocated (`st_blocks * 512`) vs. logical bytes, file/hardlink/symlink/dataless counts, top extensions, Top-5/Top-10 concentration shares, live `lsof`+`ps`+idle activity state, `df -k` baseline (including `iused`/`ifree`), macOS `tmutil listlocalsnapshots /`, and optional `--out-tsv` (`.tsv`/`.tsv.gz`) export.
+- **Two-Stage Manifest-Driven Safe Purge (`fbk purge`)**: Built-in rule library covering `caches`, `oci` (`overlay.tar`, `build-oci/`, `oci-layout/blobs/`), `node_modules`, `vendor` (including `*.tgz`), `gocache`/`go-build`, `build_bin` (`build/bin/`, `.build`, `.venv`, `__pycache__`), `retries` (`ATTEMPT-*`), `scan_db` (`vulnerability.db`), `xcode_derived`, and idle `stale_tmp`. Strictly decouples read-only planning (`--manifest-out <path.tsv[.gz]>`) from execution (`--from-manifest <path.tsv[.gz]> --apply`), refusing `--apply` without a frozen manifest.
+- **Shared Safety Engine (`scripts/fbk_disk.py`) Integrated into `purge`, `slim`, and `doctor`**:
+  - Two-layer protection scope: Layer 1 whole-tree guards (`DONE`, `.fbk-keep`, `Application Support/orca`, `com.apple.*`, `--protect-keyword`, plus `--protect-manifest` path & `(dev, inode)` hard blocking covering hardlink aliases and redacted paths); Layer 2 task-directory-level keyword scoping (`finance`, `rollback`, `price-sheet`, extensible via `--task-protect-keyword`) stopping before nested containers (`source/`, `src/`, `node_modules/`, `vendor/`, `ATTEMPT-*`, etc.).
+  - Global `(dev, inode)` deduplication, intra-candidate hardlink shared-group linkage reporting, external hardlink retention warnings, `--verify-independent` checks (`0` symlinks, `nlink=1`, `0` shared inodes), and volume-level `df -k` reclaim realization accounting.
+  - Six fail-closed machine assertions (`1_all_exist`, `2_zero_path_overlap`, `3_zero_protected_hits`, `4_zero_active_handles_and_idle`, `5_retained_independence`, `6_global_inode_dedup`) gating `--apply`.
+  - Batched controlled deletion (`B1_heavy_blobs_caches` -> `B2_build_artifacts` -> `B3_retry_runs` -> `B4_many_small_files`) with per-batch live `lsof`/`ps`/`mtime` recheck (skips newly active entries without killing processes) and zero parent-directory `chmod` escape boundary.
+  - Post-apply positive 64-byte forward-read verification (`--verify-retained` and `--verify-independent`) outputting `N/N PASS` summaries into JSON audit reports (`--report-out` or `<state_dir>/reports/`).
+- **Enhanced `fbk slim` & `fbk doctor`**: `slim` now honors `--protect-manifest`, `--protect-keyword`, `--task-protect-keyword`, `--verify-independent`, `--verify-retained`, reports `dedup_summary` / `hardlink_groups` / `df_before` / `df_after`, and deletes via the zero-parent-chmod boundary; `doctor` detects heavy QA/build intermediate artifacts (`qa_artifact_separation`), reports APFS CoW / `df -k` guidance (`apfs_cow_and_df_accounting`), and includes read-only `volume_health`.
+
+### Docs & Tests
+- Updated `SKILL.md`, `references/safety-policy.md` (v2.2), and `references/space-saving-tips.md` (Section 9) with dual-stage purge workflows, hardlink linkage cleanup guidance, and APFS `df -k` accounting.
+- Added isolated sandbox suite `tests/test_fbk_disk.py` covering `audit-disk`, `purge`, 2-layer protection + inode blocking, hardlink groups, independence checks, 6-assertion fail-closed matrix, read-only parent zero-boundary-escape, batched execution with live-handle skip & post-apply forward-read verification, and `slim`/`doctor` enhancements.
+
 ## [1.1.1] - 2026-11-27
 
 ### Fixed

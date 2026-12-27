@@ -135,3 +135,21 @@ This document is the **baseline seed**. When you use `fbk`, your local state dir
    python3 scripts/fbk.py doctor --root . --no-evolve   # pure read-only check without updating playbook
    ```
    Or simply tell your coding agent: *"Run fbk doctor and show my playbook"* / *"Record a lesson in fbk doctor that we clear .next/cache weekly"*.
+
+---
+
+## 9. Large Non-Git Artifact & QA Directories (Root-Cause Prevention)
+
+Long-running agent QA runs (`qa-runs/`, `qa-outputs/`, `test-artifacts/`), temp scratch roots, and build staging folders routinely grow to hundreds of thousands or millions of files mixing small acceptance evidence with bulky intermediates.
+
+1. **Separate Lightweight Evidence from Bulky Intermediates**:
+   - **Keep**: `REPORT.md`, JSON summaries, screenshots, checksum manifests, and final deliverables.
+   - **Isolate / Purge**: `overlay.tar`, `build-oci/`, `oci-layout/blobs/`, `node_modules/`, `vendor/*.tgz`, `gocache`/`go-build`, `build/bin/`, retry directories (`ATTEMPT-*`), offline scanner DBs (`vulnerability.db`), idle `DerivedData` / third-party `Caches`, and idle `stale_tmp` directories.
+2. **Global `(dev, inode)` Deduplication & Linked Hardlink Group Cleanup**:
+   - Always compute reclaimable estimates by deduplicating `(st_dev, st_ino)` globally rather than summing directory sizes naively.
+   - When multiple entries share hardlinks (`st_nlink >= 2`, such as package caches or store blobs), deleting only one entry merely decrements the link count. **Clean the entire hardlink shared group together** (or prune the backing store) to release physical blocks.
+3. **macOS APFS CoW Clones, Local Snapshots & Volume `df -k` Reality**:
+   - Because APFS uses Copy-on-Write (CoW) clones and local Time Machine snapshots retain deleted extents, logical/`du` estimates represent an **upper bound**. Always verify actual space freed using volume-level **`df -k`** (including `iused`/`ifree`) and check **`tmutil listlocalsnapshots /`** before and after cleanup.
+4. **Two-Stage Manifest Governance**:
+   - Profile concentration first with `fbk audit-disk --root <dir> --depth 2` (read-only, symlink-safe, never triggers iCloud dataless downloads).
+   - Generate a frozen manifest with `fbk purge --root <dir> --manifest-out candidates.tsv.gz`, verify all 6 fail-closed assertions, and only then execute `fbk purge --from-manifest candidates.tsv.gz --root <dir> --verify-independent <kept_dir> --apply`.

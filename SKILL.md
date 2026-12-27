@@ -7,10 +7,12 @@ description: >-
   branches, reclaim disk space from redundant worktrees or build caches
   (`node_modules`, `.next`, `target`, `dist`, `.venv`), close a merged/abandoned
   AI coding task branch/worktree, repair broken worktree pointers or alternates,
-  prune local agent remotes, prepare clean-slate cutover bundles, or audit repo
-  branch bloat. Trigger on phrases like "清理 worktree", "清理分支", "分支爆炸",
-  "释放磁盘空间", "收尾分支", "工作区诊断", "省空间建议", "自进化手册", "沉淀经验",
-  "磁盘空间优化", "fbk doctor", "fireworks-branch-killer", or "fbk".
+  prune local agent remotes, prepare clean-slate cutover bundles, audit large
+  non-Git directory concentration (`audit-disk`), run manifest-driven safe purges
+  (`purge`), or audit repo branch bloat. Trigger on phrases like "清理 worktree",
+  "清理分支", "分支爆炸", "释放磁盘空间", "收尾分支", "工作区诊断", "省空间建议",
+  "自进化手册", "沉淀经验", "磁盘空间优化", "大目录清理", "磁盘画像", "fbk doctor",
+  "audit-disk", "purge", "fireworks-branch-killer", or "fbk".
 ---
 
 # Fireworks Branch Killer (`fbk`)
@@ -19,10 +21,11 @@ Keep multi-agent AI coding workspaces clean across **Claude Code, Codex, Antigra
 
 ## Non-Negotiable Safety Contract
 
-1. **Dry-Run First & Zero-Write Probing**: Never run destructive commands without first inspecting `scan` or `plan` output. `clean`, `close`, `slim`, `restore`, `install`, `prune-remotes`, `cutover-bundle`, and `repair-alternates` are dry-run by default and only mutate when `--apply` is passed. All read-only commands use `--no-optional-locks` and an isolated temp `GIT_OBJECT_DIRECTORY` for squash probes so real repos are never touched.
+1. **Dry-Run First & Zero-Write Probing**: Never run destructive commands without first inspecting `scan`, `audit-disk`, or `plan` output. `clean`, `close`, `slim`, `purge`, `restore`, `install`, `prune-remotes`, `cutover-bundle`, and `repair-alternates` are dry-run by default and only mutate when `--apply` is passed. All read-only commands use `--no-optional-locks` and an isolated temp `GIT_OBJECT_DIRECTORY` for squash probes so real repos are never touched.
 2. **Tier 3 Hard Guard (Fail-Closed)**: Never delete protected branches (`main`, `master`, `develop`, `dev`, `release/*`, `prod*`, detected base branch, or `--extra-base` anchors), locked worktrees, worktrees inside the 24h grace period, worktrees with `index.lock` / `.fbk-keep` / active process `cwd` / unknown `git status`, or primary repositories with dependent linked worktrees. If `lsof` is unavailable, batch `--apply` fails closed unless `--allow-without-proc-check` is explicitly passed.
 3. **Detached HEAD & Hardened Recovery Vault**: Detached HEAD worktrees MUST pass ancestry verification against the base branch (or `--extra-base`) before entering Tier 0. Any non-ancestor deletion (`squash_merged`, `cherry_merged`, unmerged detached HEAD, Tier 2 `--allow-review`, or `close --force-unmerged`) archives all unmerged items **per repository into a single aggregated multi-ref `.bundle` via `--stdin`** + `git bundle verify` (plus `git diff` + untracked `tar.gz` for `--allow-dirty`) into `<state_dir>/vault/<receipt_id>/` before deletion. Vault writes are gated by a fail-closed disk headroom guard (`--min-free-gb`, default `5.0` GiB) and shallow-clone protection (`--allow-shallow-vault` required for shallow repos).
-4. **Integration Boundary (`pipelined-tdd-delivery` & `fireworks-*`)**:
+4. **Two-Stage Large-Directory Purge Contract (`audit-disk` / `purge`)**: `fbk purge --apply` fails closed unless passed `--from-manifest <path.tsv[.gz]>`. Before executing batched deletions (`B1` heavy blobs/caches -> `B4` small-file trees), all 6 machine assertions (`1_all_exist`, `2_zero_path_overlap`, `3_zero_protected_hits`, `4_zero_active_handles_and_idle`, `5_retained_independence`, `6_global_inode_dedup`) must pass, backed by two-layer protection scoping + `(dev, inode)` hard blocking (`--protect-manifest`). Deletions recheck live `lsof`/`ps`/`mtime` per batch, never `chmod` parent directories outside the target, measure volume `df -k` + APFS local snapshots before/after, and run 64-byte forward-read verification on retained paths (`N/N PASS`).
+5. **Integration Boundary (`pipelined-tdd-delivery` & `fireworks-*`)**:
    - Worktrees containing `.delivery` or `artifacts/pipeline-metrics` are automatically protected as Tier 3 (`active_delivery_marker`) unless `--ignore-delivery-marker` is explicitly passed after delivery closure.
    - Only run `fbk close` **after** the slice/PR has been merged, delivered, and closed, or the user explicitly confirms abandoning the branch.
 
@@ -80,6 +83,26 @@ python3 ./scripts/fbk.py install --target all --scope workspace --apply
 python3 ./scripts/fbk.py version
 ```
 
+### 6. Large Non-Git Directory Audit & Manifest-Driven Purge (`audit-disk` / `purge`)
+```bash
+# Read-only concentration profile (no symlink follow, skips macOS dataless cloud files, df -k & APFS snapshots)
+python3 ./scripts/fbk.py audit-disk --root /path/to/qa-runs --depth 2 --top 30 --out-tsv audit.tsv.gz
+
+# Stage 1 (planning dry-run): filter categories, apply 2-layer + inode protection, verify 6 assertions, freeze manifest
+python3 ./scripts/fbk.py purge --root /path/to/qa-runs --category all \
+  --protect-manifest protected-paths.tsv.gz \
+  --verify-independent /path/to/final-deliverables \
+  --manifest-out candidates.tsv.gz
+
+# Stage 2 (controlled batched apply): strictly deletes only frozen manifest entries after all 6 assertions pass
+python3 ./scripts/fbk.py purge --from-manifest candidates.tsv.gz \
+  --root /path/to/qa-runs \
+  --protect-manifest protected-paths.tsv.gz \
+  --verify-independent /path/to/final-deliverables \
+  --verify-retained /path/to/REPORT.md \
+  --report-out purge-report.json --apply
+```
+
 ## Natural Language & CLI Dual-Track Triggers
 
 | User Intent (Natural Language) | CLI Command to Run |
@@ -87,6 +110,8 @@ python3 ./scripts/fbk.py version
 | "诊断工作区 / 给我省空间建议 / 体检一下" | `python3 ./scripts/fbk.py doctor --root .` |
 | "打开我的动态省空间手册 / 查看经验沉淀" | `python3 ./scripts/fbk.py doctor --show-playbook` |
 | "把这条省空间经验/踩坑记进 fbk" | `python3 ./scripts/fbk.py doctor --root . --learn "<lesson>" --stack <tag>` |
+| "磁盘画像 / 查大目录空间集中度" | `python3 ./scripts/fbk.py audit-disk --root <dir> --depth 2` |
+| "大目录清理 / 冻结清单安全清理" | `python3 ./scripts/fbk.py purge --root <dir> --manifest-out candidates.tsv.gz` |
 | "不删分支，只清闲置依赖和构建缓存" | `python3 ./scripts/fbk.py slim --root . --apply` |
 | "PR 已合入，帮我收尾这个 worktree/分支" | `python3 ./scripts/fbk.py close --worktree <path> --apply` |
 | "清理已合并分支 / 恢复误删分支" | `python3 ./scripts/fbk.py clean --root . --tier 0 --apply` / `restore <id> --apply` |
